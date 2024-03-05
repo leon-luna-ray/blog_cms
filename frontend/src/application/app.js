@@ -1,4 +1,4 @@
-import "../styles/index.sass";
+import "../styles/index.scss";
 
 window.document.addEventListener("DOMContentLoaded", function () {
   window.console.log("🛼 DOM ready");
