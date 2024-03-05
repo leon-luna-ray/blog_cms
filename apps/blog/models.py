@@ -1,11 +1,10 @@
 from django.db import models
+from modelcluster.fields import ParentalKey
+from modelcluster.tags import ClusterTaggableManager
+from taggit.models import Tag as TaggitTag, TaggedItemBase
 from wagtail.models import Page
 from wagtail.admin.panels import FieldPanel, InlinePanel
 from wagtail.snippets.models import register_snippet
-from taggit.models import Tag as TaggitTag
-from modelcluster.fields import ParentalKey
-from taggit.models import TaggedItemBase
-from modelcluster.tags import ClusterTaggableManager
 from apps.base.models import BasePage
 
 class BlogPage(BasePage):
@@ -14,7 +13,7 @@ class BlogPage(BasePage):
 
 class PostPage(BasePage):
     header_image = models.ForeignKey(
-        "wagtailimages.Image",
+        "base.AccessibleImage",
         null=True,
         blank=True,
         on_delete=models.SET_NULL,
