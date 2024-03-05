@@ -20,14 +20,12 @@ class PostPage(Page):
         on_delete=models.SET_NULL,
         related_name="+",
     )
-
-    # TODO debug _meta error
-    # tags = ClusterTaggableManager(through="blog.PostPageTag", blank=True)
+    tags = ClusterTaggableManager(through="blog.PostPageTag", blank=True)
 
     content_panels = Page.content_panels + [
         FieldPanel("header_image"),
-        InlinePanel("categories", label="category"),
-        # FieldPanel("tags"),
+        InlinePanel("categories", label="Category"),
+        FieldPanel("tags"),
     ]
 
 
@@ -67,3 +65,7 @@ class PostPageBlogCategory(models.Model):
 
     class Meta:
         unique_together = ("page", "blog_category")
+
+
+class PostPageTag(TaggedItemBase):
+    content_object = ParentalKey("PostPage", related_name="post_tags")
