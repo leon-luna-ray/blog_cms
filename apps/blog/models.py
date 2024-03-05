@@ -6,13 +6,13 @@ from taggit.models import Tag as TaggitTag
 from modelcluster.fields import ParentalKey
 from taggit.models import TaggedItemBase
 from modelcluster.tags import ClusterTaggableManager
+from apps.base.models import BasePage
 
-
-class BlogPage(Page):
+class BlogPage(BasePage):
     pass
 
 
-class PostPage(Page):
+class PostPage(BasePage):
     header_image = models.ForeignKey(
         "wagtailimages.Image",
         null=True,
