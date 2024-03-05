@@ -1,4 +1,8 @@
-body {
-    background-color: #e00097;
-    color: white;
+@tailwind base;
+
+@layer base {
+    body {
+        background-color: #e00097;
+        color: white;
+    }
 }

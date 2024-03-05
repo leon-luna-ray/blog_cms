@@ -24,11 +24,11 @@ module.exports = {
       colors: {
         primary: '#e00097',
       },
-      // fontFamily: {
-      //   dm: ['DM Sans', 'sans-serif'],
-      //   lora: ['Lora', 'serif'],
-      //   orbitron: ['Orbitron', 'sans-serif'],
-      // },
+      fontFamily: {
+        dm: ['DM Sans', 'sans-serif'],
+        lora: ['Lora', 'serif'],
+        orbitron: ['Orbitron', 'sans-serif'],
+      },
     },
   },
   plugins: [],

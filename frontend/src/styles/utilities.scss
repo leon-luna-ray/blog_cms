@@ -1,22 +1,28 @@
-.border-red {
-    border: 3px solid red;
-}
+@tailwind utilities;
 
-.border-green {
-    border: 3px solid green;
-}
+@layer utilities {
 
-.border-blue {
-    border: 3px solid blue;
-}
+    .border-red {
+        border: 3px solid red;
+    }
 
-.hidden, [hidden] {
-    display: none !important;
-}
+    .border-green {
+        border: 3px solid green;
+    }
 
-.center-content {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
+    .border-blue {
+        border: 3px solid blue;
+    }
+
+    .hidden,
+    [hidden] {
+        display: none !important;
+    }
+
+    .center-content {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+    }
 }

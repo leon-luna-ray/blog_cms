@@ -1,5 +1,4 @@
-@use './_fonts.scss';
-@use './_variables.scss';
-@use './base.scss';
-@use './normalize.scss';
-@use './utilities.scss';
+@import './_fonts.scss';
+@import './base.scss';
+@import './components.scss';
+@import './utilities.scss';
