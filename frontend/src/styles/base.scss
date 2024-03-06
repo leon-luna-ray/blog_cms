@@ -2,7 +2,6 @@
 
 @layer base {
     body {
-        background-color: #e00097;
-        color: white;
+        @apply font-sans antialiased bg-primary text-white;
     }
 }
