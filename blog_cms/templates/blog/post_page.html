@@ -1,9 +1,10 @@
 {% extends 'base.html' %}
-{% load wagtailcore_tags wagtailimages_tags %}
+{% load wagtailcore_tags wagtailimages_tags debugger_tags %}
 
 {% block content %}
+  {% image page.header_image original as header_image %}
+  <img src="{{ header_image.url }}" alt="{{ header_image.alt }}" />
   <h1>{{ page.title }}</h1>
-  {% image page.header_image original %}
   <div class="tags">
     <h3>Tags</h3>
     {% for tag in page.tags.all %}
