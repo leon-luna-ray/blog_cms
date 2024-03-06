@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load wagtailcore_tags wagtailimages_tags %}
+
+{% block content %}
+  <h1>{{ page.title }}</h1>
+  {% image page.header_image original %}
+  <div class="tags">
+    <h3>Tags</h3>
+    {% for tag in page.tags.all %}
+      <button type="button">{{ tag }}</button>
+    {% endfor %}
+  </div>
+  <h3>Categories</h3>
+  <ul>
+    {% for postpage_category in page.categories.all %}
+      <li>{{ postpage_category.blog_category.name }}</li>
+    {% endfor %}
+  </ul>
+  <p>
+    <a href="{{ page.get_parent.url }}">Return to blog</a>
+  </p>
+{% endblock %}
