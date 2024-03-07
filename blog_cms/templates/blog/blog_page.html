@@ -2,7 +2,7 @@
 {% load wagtailcore_tags wagtailimages_tags %}
 
 {% block content %}
-  {% for post in page.get_children.specific %}
+  {% for post in posts %}
     <div class="mb-4 rounded-lg border border-opacity-75 border-gray-300 shadow-xl overflow-hidden">
       {% if post.header_image %}
         {% image post.header_image original as header_image %} <a href="{% pageurl post %}"><img src="{{ header_image.url }}" /></a>
