@@ -5,7 +5,10 @@ from taggit.models import Tag as TaggitTag, TaggedItemBase
 from wagtail.models import Page
 from wagtail.admin.panels import FieldPanel, InlinePanel
 from wagtail.snippets.models import register_snippet
+from wagtail.fields import StreamField
+
 from apps.base.models import BasePage
+from apps.base.models.blocks import BodyBlock
 
 class BlogPage(BasePage):
     pass
@@ -20,11 +23,13 @@ class PostPage(BasePage):
         related_name="+",
     )
     tags = ClusterTaggableManager(through="blog.PostPageTag", blank=True)
+    body = StreamField(BodyBlock(), blank=True, use_json_field=True)
 
     content_panels = Page.content_panels + [
         FieldPanel("header_image"),
         InlinePanel("categories", label="Category"),
         FieldPanel("tags"),
+        FieldPanel("body"),
     ]
 
 
