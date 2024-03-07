@@ -1,4 +1,6 @@
 from ..models import BlogCategory, Tag
+from urllib.parse import urlparse, urlunparse
+from django.http import QueryDict
 from django.template import Library, loader
 
 register = Library()
@@ -23,3 +25,16 @@ def tags_list(context):
         "blog_page": context["blog_page"],
         "tags": tags,
     }
+
+
+@register.simple_tag
+def url_replace(request, **kwargs):
+    (scheme, netloc, path, params, query, fragment) = urlparse(request.get_full_path())
+
+    query_dict = QueryDict(query, mutable=True)
+    
+    for key, value in kwargs.items():
+        query_dict[key] = value
+    query = query_dict.urlencode()
+
+    return urlunparse((scheme, netloc, path, params, query, fragment))
