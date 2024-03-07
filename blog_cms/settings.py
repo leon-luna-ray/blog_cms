@@ -1,4 +1,5 @@
 import os
+import logging
 from dotenv import load_dotenv
 import dj_database_url
 
@@ -14,6 +15,28 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 
 if not DEBUG:
     CSRF_TRUSTED_ORIGINS = os.getenv("CSRF_TRUSTED_ORIGINS").split(',')
+    STATICFILES_STORAGE="whitenoise.storage.CompressedManifestStaticFilesStorage"
+
+else:
+    print("🐞 Debug settings")
+    STATICFILES_STORAGE = "django.contrib.staticfiles.storage.StaticFilesStorage"
+    LOGGING = {
+        'version': 1,
+        'disable_existing_loggers': False,
+        'handlers': {
+            'console': {
+                'level': 'WARNING',
+                'class': 'logging.StreamHandler',
+            },
+        },
+        'loggers': {
+            'django': {
+                'handlers': ['console'],
+                'level': 'WARNING',
+                'propagate': False, 
+            },
+        },
+    }
 
 # Application definition
 
@@ -127,12 +150,10 @@ STATICFILES_FINDERS = [
     "django.contrib.staticfiles.finders.FileSystemFinder",
     "django.contrib.staticfiles.finders.AppDirectoriesFinder",
 ]
-
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, "frontend/build"),
 ]
 
-STATICFILES_STORAGE = "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"
 
 STATIC_ROOT = os.path.join(BASE_DIR, "static")
 STATIC_URL = "/static/"
@@ -160,3 +181,4 @@ WAGTAILSEARCH_BACKENDS = {
 # e.g. in notification emails. Don't include '/admin' or a trailing slash
 WAGTAILADMIN_BASE_URL = "http://example.com"
 WAGTAILIMAGES_IMAGE_MODEL = "base.AccessibleImage"
+
