@@ -5,10 +5,37 @@ from taggit.models import Tag as TaggitTag, TaggedItemBase
 from wagtail.models import Page
 from wagtail.admin.panels import FieldPanel, InlinePanel
 from wagtail.snippets.models import register_snippet
-from apps.base.models import BasePage
+from wagtail.fields import StreamField
+from wagtail.contrib.routable_page.models import RoutablePageMixin, route
 
-class BlogPage(BasePage):
-    pass
+from apps.base.models import BasePage
+from apps.base.models.blocks import BodyBlock
+
+
+class BlogPage(RoutablePageMixin, BasePage):
+    def get_context(self, request, *args, **kwargs):
+        context = super(BlogPage, self).get_context(request, *args, **kwargs)
+        context["blog_page"] = self
+        context["posts"] = self.posts
+        return context
+
+    def get_posts(self):
+        return PostPage.objects.descendant_of(self).live()
+
+    @route(r"^tag/(?P<tag>[-\w]+)/$")
+    def post_by_tag(self, request, tag, *args, **kwargs):
+        self.posts = self.get_posts().filter(tags__slug=tag)
+        return self.render(request)
+
+    @route(r"^category/(?P<category>[-\w]+)/$")
+    def post_by_category(self, request, category, *args, **kwargs):
+        self.posts = self.get_posts().filter(categories__blog_category__slug=category)
+        return self.render(request)
+
+    @route(r"^$")
+    def post_list(self, request, *args, **kwargs):
+        self.posts = self.get_posts()
+        return self.render(request)
 
 
 class PostPage(BasePage):
@@ -20,9 +47,16 @@ class PostPage(BasePage):
         related_name="+",
     )
     tags = ClusterTaggableManager(through="blog.PostPageTag", blank=True)
+    body = StreamField(BodyBlock(), blank=True, use_json_field=True)
+
+    def get_context(self, request, *args, **kwargs):
+        context = super().get_context(request, *args, **kwargs)
+        context["blog_page"] = self.get_parent().specific
+        return context
 
     content_panels = Page.content_panels + [
         FieldPanel("header_image"),
+        FieldPanel("body"),
         InlinePanel("categories", label="Category"),
         FieldPanel("tags"),
     ]

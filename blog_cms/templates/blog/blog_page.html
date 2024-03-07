@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
-{% load wagtailcore_tags wagtailimages_tags %}
+{% load wagtailcore_tags wagtailimages_tags blogapp_tags %}
 
 {% block content %}
-  {% for post in page.get_children.specific %}
+  {% for post in posts %}
     <div class="mb-4 rounded-lg border border-opacity-75 border-gray-300 shadow-xl overflow-hidden">
       {% if post.header_image %}
         {% image post.header_image original as header_image %} <a href="{% pageurl post %}"><img src="{{ header_image.url }}" /></a>
@@ -17,4 +17,27 @@
       </div>
     </div>
   {% endfor %}
+  {# Pagination #}
+  <nav aria-label="Page navigation">
+    <ul class="flex pl-0 rounded list-none flex-wrap">
+      {% if posts.has_previous %}
+        <li>
+          <a href="{% url_replace request page=posts.previous_page_number %}" class="text-blue-500 dark:text-white inline-block py-2 px-4 bg-white border border-gray- -300 border-r-0 rounded-l-lg hover:bg-blue-500 hover:text-white">Previous</a>
+        </li>
+      {% else %}
+        <li>
+          <a href="#" class="pointer-events-none text-gray-300 inline-block py-2 px-4 bg-white ￿ -border border-gray-300 border-r-0 rounded-l-lg hover:bg-blue-500 hover:text-white">Previous</a>
+        </li>
+      {% endif %}
+      {% if posts.has_next %}
+        <li>
+          <a href="{% url_replace request page=posts.next_page_number %}" class="text-blue-500 dark:text-white inline-block py-2 px-4 bg-white border border-gray- -300 rounded-r-lg hover:bg-blue-500 hover:text-white">Next</a>
+        </li>
+      {% else %}
+        <li>
+          <a href="#" class="pointer-events-none text-gray-300 inline-block py-2 px-4 bg-white ￿ -border border-gray-300 rounded-r-lg hover:bg-blue-500 hover:text-white">Next</a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
 {% endblock %}

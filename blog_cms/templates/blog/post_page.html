@@ -1,23 +1,14 @@
 {% extends 'base.html' %}
-{% load wagtailcore_tags wagtailimages_tags debugger_tags %}
+{% load wagtailcore_tags wagtailimages_tags %}
 
 {% block content %}
-  {% image page.header_image original as header_image %}
-  <img src="{{ header_image.url }}" alt="{{ header_image.alt }}" />
-  <h1>{{ page.title }}</h1>
-  <div class="tags">
-    <h3>Tags</h3>
-    {% for tag in page.tags.all %}
-      <button type="button">{{ tag }}</button>
-    {% endfor %}
+  <div class="prose max-w-full">
+    {% image page.header_image original as header_image %}
+    <img src="{{ header_image.url }}" alt="{{ header_image.alt }}" /> <h1>{{ page.title }}</h1>
+    <hr />
+    <div></div>
   </div>
-  <h3>Categories</h3>
-  <ul>
-    {% for postpage_category in page.categories.all %}
-      <li>{{ postpage_category.blog_category.name }}</li>
-    {% endfor %}
-  </ul>
-  <p>
-    <a href="{{ page.get_parent.url }}">Return to blog</a>
-  </p>
+  <div class="prose max-w-full">
+    {% include 'base/components/streamfield.html' %}
+  </div>
 {% endblock %}
