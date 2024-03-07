@@ -22,7 +22,7 @@ module.exports = {
     },
     extend: {
       colors: {
-        primary: '#e00097',
+        primary: '#ffa8da',
       },
       fontFamily: {
         dm: ['DM Sans', 'sans-serif'],
@@ -31,5 +31,7 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    require('@tailwindcss/typography'),
+  ],
 }

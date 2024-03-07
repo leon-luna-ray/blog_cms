@@ -10,6 +10,7 @@ from wagtail.fields import StreamField
 from apps.base.models import BasePage
 from apps.base.models.blocks import BodyBlock
 
+
 class BlogPage(BasePage):
     pass
 
@@ -27,9 +28,9 @@ class PostPage(BasePage):
 
     content_panels = Page.content_panels + [
         FieldPanel("header_image"),
+        FieldPanel("body"),
         InlinePanel("categories", label="Category"),
         FieldPanel("tags"),
-        FieldPanel("body"),
     ]
 
 
