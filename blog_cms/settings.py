@@ -14,29 +14,31 @@ DEBUG = int(os.getenv("DEBUG", default=1))
 SECRET_KEY = os.getenv("SECRET_KEY")
 
 if not DEBUG:
+    print("✴️ Production settings")
     CSRF_TRUSTED_ORIGINS = os.getenv("CSRF_TRUSTED_ORIGINS").split(',')
     STATICFILES_STORAGE="whitenoise.storage.CompressedManifestStaticFilesStorage"
 
 else:
     print("🐞 Debug settings")
     STATICFILES_STORAGE = "django.contrib.staticfiles.storage.StaticFilesStorage"
-    LOGGING = {
-        'version': 1,
-        'disable_existing_loggers': False,
-        'handlers': {
-            'console': {
-                'level': 'WARNING',
-                'class': 'logging.StreamHandler',
-            },
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {
+            'level': 'WARNING',
+            'class': 'logging.StreamHandler',
         },
-        'loggers': {
-            'django': {
-                'handlers': ['console'],
-                'level': 'WARNING',
-                'propagate': False, 
-            },
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['console'],
+            'level': 'WARNING',
+            'propagate': False, 
         },
-    }
+    },
+}
 
 # Application definition
 
