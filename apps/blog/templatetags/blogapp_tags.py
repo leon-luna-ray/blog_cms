@@ -11,8 +11,8 @@ register = Library()
 def categories_list(context):
     categories = BlogCategory.objects.all()
     return {
-        "request": context["request"],
-        "blog_page": context["blog_page"],
+        "request": context.get("request"),
+        "blog_page": context.get("blog_page"),
         "categories": categories,
     }
 
@@ -21,10 +21,11 @@ def categories_list(context):
 def tags_list(context):
     tags = Tag.objects.all()
     return {
-        "request": context["request"],
-        "blog_page": context["blog_page"],
+        "request": context.get("request"),
+        "blog_page": context.get("blog_page"),
         "tags": tags,
     }
+
 
 
 @register.simple_tag
