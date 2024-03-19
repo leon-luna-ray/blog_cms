@@ -1,4 +1,7 @@
+import datetime
+from django.http import Http404
 from django.db import models
+from django.utils.functional import cached_property
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from modelcluster.fields import ParentalKey
 from modelcluster.tags import ClusterTaggableManager
@@ -14,17 +17,8 @@ from apps.base.models.blocks import BodyBlock
 
 
 class BlogPage(RoutablePageMixin, BasePage):
-    def get_context(self, request, *args, **kwargs):
-        context = super(BlogPage, self).get_context(request, *args, **kwargs)
-        context["blog_page"] = self
-        context["posts"] = self.posts
-        return context
-
-    def get_posts(self):
-        return PostPage.objects.descendant_of(self).live()
-
     def get_paginated_posts(self, request, qs):
-        paginator = Paginator(qs, 1)
+        paginator = Paginator(qs, 2)
         page = request.GET.get("page")
 
         try:
@@ -33,8 +27,35 @@ class BlogPage(RoutablePageMixin, BasePage):
             posts = paginator.page(1)
         except EmptyPage:
             posts = paginator.object_list.none()
-            
+
         return posts
+
+    def get_posts(self):
+        return PostPage.objects.descendant_of(self).live().order_by("-post_date")
+
+    def get_context(self, request, *args, **kwargs):
+        context = super(BlogPage, self).get_context(request, *args, **kwargs)
+        context["blog_page"] = self
+        context["posts"] = self.posts
+        return context
+
+    @route(r"^(\d{4})/$")
+    @route(r"^(\d{4})/(\d{2})/$")
+    @route(r"^(\d{4})/(\d{2})/(\d{2})/$")
+    def post_by_date(self, request, year, month=None, day=None, *args, **kwargs):
+        self.posts = self.get_posts().filter(post_date__year=year)
+        if month:
+            self.posts = self.posts.filter(post_date__month=month)
+        if day:
+            self.posts = self.posts.filter(post_date__day=day)
+        return self.render(request)
+
+    @route(r"^(\d{4})/(\d{2})/(\d{2})/(.+)/$")
+    def post_by_date_slug(self, request, year, month, day, slug, *args, **kwargs):
+        post_page = self.get_posts().filter(slug=slug).first()
+        if not post_page:
+            raise Http404
+        return post_page.serve(request)
 
     @route(r"^tag/(?P<tag>[-\w]+)/$")
     def post_by_tag(self, request, tag, *args, **kwargs):
@@ -62,17 +83,35 @@ class PostPage(BasePage):
     )
     tags = ClusterTaggableManager(through="blog.PostPageTag", blank=True)
     body = StreamField(BodyBlock(), blank=True, use_json_field=True)
+    post_date = models.DateTimeField(
+        verbose_name="Post date", default=datetime.datetime.today
+    )
 
     def get_context(self, request, *args, **kwargs):
         context = super().get_context(request, *args, **kwargs)
-        context["blog_page"] = self.get_parent().specific
+        context["blog_page"] = self.blog_page
         return context
 
-    content_panels = Page.content_panels + [
+    @cached_property
+    def blog_page(self):
+        return self.get_parent().specific
+
+    @cached_property
+    def canonical_url(self):
+        from apps.blog.templatetags.blogapp_tags import post_page_date_slug_url
+
+        blog_page = self.blog_page
+        return post_page_date_slug_url(self, blog_page)
+
+    content_panels = BasePage.content_panels + [
         FieldPanel("header_image"),
         FieldPanel("body"),
         InlinePanel("categories", label="Category"),
         FieldPanel("tags"),
+    ]
+
+    settings_panels = BasePage.settings_panels + [
+        FieldPanel("post_date"),
     ]
 
 
