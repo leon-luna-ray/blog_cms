@@ -27,15 +27,29 @@ def tags_list(context):
     }
 
 
-
-@register.simple_tag
+@register.simple_tag()
 def url_replace(request, **kwargs):
     (scheme, netloc, path, params, query, fragment) = urlparse(request.get_full_path())
 
     query_dict = QueryDict(query, mutable=True)
-    
+
     for key, value in kwargs.items():
         query_dict[key] = value
     query = query_dict.urlencode()
 
     return urlunparse((scheme, netloc, path, params, query, fragment))
+
+
+@register.simple_tag()
+def post_page_date_slug_url(post_page, blog_page):
+    post_date = post_page.post_date
+    url = blog_page.url + blog_page.reverse_subpage(
+        "post_by_date_slug",
+        args=(
+            post_date.year,
+            "{0:02}".format(post_date.month),
+            "{0:02}".format(post_date.day),
+            post_page.slug,
+        ),
+    )
+    return url

@@ -1,5 +1,5 @@
 import datetime
-
+from django.http import Http404
 from django.db import models
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from modelcluster.fields import ParentalKey
@@ -22,8 +22,7 @@ class BlogPage(RoutablePageMixin, BasePage):
         context["posts"] = self.posts
         return context
 
-    def get_posts(self):
-        return PostPage.objects.descendant_of(self).live()
+
 
     def get_paginated_posts(self, request, qs):
         paginator = Paginator(qs, 2)
@@ -37,6 +36,27 @@ class BlogPage(RoutablePageMixin, BasePage):
             posts = paginator.object_list.none()
 
         return posts
+    
+    def get_posts(self):
+        return PostPage.objects.descendant_of(self).live().order_by("-post_date")
+
+    @route(r"^(\d{4})/$")
+    @route(r"^(\d{4})/(\d{2})/$")
+    @route(r"^(\d{4})/(\d{2})/(\d{2})/$")
+    def post_by_date(self, request, year, month=None, day=None, *args, **kwargs):
+        self.posts = self.get_posts().filter(post_date__year=year)
+        if month:
+            self.posts = self.posts.filter(post_date__month=month)
+        if day:
+            self.posts = self.posts.filter(post_date__day=day)
+        return self.render(request)
+
+    @route(r"^(\d{4})/(\d{2})/(\d{2})/(.+)/$")
+    def post_by_date_slug(self, request, year, month, day, slug, *args, **kwargs):
+        post_page = self.get_posts().filter(slug=slug).first()
+        if not post_page:
+            raise Http404
+        return post_page.serve(request)
 
     @route(r"^tag/(?P<tag>[-\w]+)/$")
     def post_by_tag(self, request, tag, *args, **kwargs):
