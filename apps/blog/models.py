@@ -1,6 +1,7 @@
 import datetime
 from django.http import Http404
 from django.db import models
+from django.utils.functional import cached_property
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from modelcluster.fields import ParentalKey
 from modelcluster.tags import ClusterTaggableManager
@@ -16,14 +17,6 @@ from apps.base.models.blocks import BodyBlock
 
 
 class BlogPage(RoutablePageMixin, BasePage):
-    def get_context(self, request, *args, **kwargs):
-        context = super(BlogPage, self).get_context(request, *args, **kwargs)
-        context["blog_page"] = self
-        context["posts"] = self.posts
-        return context
-
-
-
     def get_paginated_posts(self, request, qs):
         paginator = Paginator(qs, 2)
         page = request.GET.get("page")
@@ -36,9 +29,15 @@ class BlogPage(RoutablePageMixin, BasePage):
             posts = paginator.object_list.none()
 
         return posts
-    
+
     def get_posts(self):
         return PostPage.objects.descendant_of(self).live().order_by("-post_date")
+
+    def get_context(self, request, *args, **kwargs):
+        context = super(BlogPage, self).get_context(request, *args, **kwargs)
+        context["blog_page"] = self
+        context["posts"] = self.posts
+        return context
 
     @route(r"^(\d{4})/$")
     @route(r"^(\d{4})/(\d{2})/$")
@@ -90,8 +89,19 @@ class PostPage(BasePage):
 
     def get_context(self, request, *args, **kwargs):
         context = super().get_context(request, *args, **kwargs)
-        context["blog_page"] = self.get_parent().specific
+        context["blog_page"] = self.blog_page
         return context
+
+    @cached_property
+    def blog_page(self):
+        return self.get_parent().specific
+
+    @cached_property
+    def canonical_url(self):
+        from apps.blog.templatetags.blogapp_tags import post_page_date_slug_url
+
+        blog_page = self.blog_page
+        return post_page_date_slug_url(self, blog_page)
 
     content_panels = BasePage.content_panels + [
         FieldPanel("header_image"),
