@@ -1,3 +1,5 @@
+import datetime
+
 from django.db import models
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from modelcluster.fields import ParentalKey
@@ -24,7 +26,7 @@ class BlogPage(RoutablePageMixin, BasePage):
         return PostPage.objects.descendant_of(self).live()
 
     def get_paginated_posts(self, request, qs):
-        paginator = Paginator(qs, 1)
+        paginator = Paginator(qs, 2)
         page = request.GET.get("page")
 
         try:
@@ -33,7 +35,7 @@ class BlogPage(RoutablePageMixin, BasePage):
             posts = paginator.page(1)
         except EmptyPage:
             posts = paginator.object_list.none()
-            
+
         return posts
 
     @route(r"^tag/(?P<tag>[-\w]+)/$")
@@ -62,17 +64,24 @@ class PostPage(BasePage):
     )
     tags = ClusterTaggableManager(through="blog.PostPageTag", blank=True)
     body = StreamField(BodyBlock(), blank=True, use_json_field=True)
+    post_date = models.DateTimeField(
+        verbose_name="Post date", default=datetime.datetime.today
+    )
 
     def get_context(self, request, *args, **kwargs):
         context = super().get_context(request, *args, **kwargs)
         context["blog_page"] = self.get_parent().specific
         return context
 
-    content_panels = Page.content_panels + [
+    content_panels = BasePage.content_panels + [
         FieldPanel("header_image"),
         FieldPanel("body"),
         InlinePanel("categories", label="Category"),
         FieldPanel("tags"),
+    ]
+
+    settings_panels = BasePage.settings_panels + [
+        FieldPanel("post_date"),
     ]
 
 
