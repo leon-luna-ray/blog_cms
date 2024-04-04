@@ -2,6 +2,23 @@
 
 @layer base {
     body {
-        @apply font-sans antialiased bg-primary;
+        @apply font-dm antialiased bg-neutral-dark text-neutral-light;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        @apply font-orbitron text-coffee-dark;
+    }
+
+    a {
+        @apply text-coffee-dark hover:text-coffee dark:text-coffee-light dark:hover:text-coffee-light;
+    }
+
+    p {
+        @apply text-neutral-dark;
     }
 }
