@@ -22,7 +22,21 @@ module.exports = {
     },
     extend: {
       colors: {
-        primary: '#ffa8da',
+        coffee: {
+          light: '#D4A876',
+          DEFAULT: '#8E583E',
+          dark: '#5C342A',
+        },
+        code: {
+          light: '#91D2F4',
+          DEFAULT: '#61A5C2',
+          dark: '#3A748F',
+        },
+        neutral: {
+          light: '#F4F4F4',
+          DEFAULT: '#E5E5E5',
+          dark: '#CCCCCC',
+        },
       },
       fontFamily: {
         dm: ['DM Sans', 'sans-serif'],
