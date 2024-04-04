@@ -22,19 +22,16 @@ module.exports = {
     },
     extend: {
       colors: {
-        // Coffee colors
         coffee: {
           light: '#D4A876',
           DEFAULT: '#8E583E',
           dark: '#5C342A',
         },
-        // Techy colors
         code: {
           light: '#91D2F4',
           DEFAULT: '#61A5C2',
           dark: '#3A748F',
         },
-        // Neutral colors
         neutral: {
           light: '#F4F4F4',
           DEFAULT: '#E5E5E5',
