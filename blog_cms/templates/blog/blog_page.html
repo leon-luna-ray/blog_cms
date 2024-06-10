@@ -15,7 +15,18 @@
         <a href="{% post_page_date_slug_url post blog_page %}">{{ post.title }}</a> 
       </h2>
       <p>{{ post.search_description }} </p>
-      <a href="{% post_page_date_slug_url post blog_page %}" class="px-4 py-3 text-white bg-blue- ,→500 border border-blue-500 hover:bg-blue-600 rounded-lg">Read More &rarr;</a>
+
+      {% comment %} todo remove this later {% endcomment %}
+      <div class="prose max-w-full">
+        {% for block in post.body %}
+          {% if block.block_type == 'heading' %}
+            <h1>{{ block.value }}</h1>
+          {% elif block.block_type == 'paragraph' %}
+            <p>{{ block.value|richtext }}</p>
+          {% endif %}
+        {% endfor %}
+      </div>
+
     </div>
     <div class="bg-gray-100 px-6 py-4">
         <h4 class="text-base text-gray-900">Posted on {{ post.last_published_at }}</h4>
