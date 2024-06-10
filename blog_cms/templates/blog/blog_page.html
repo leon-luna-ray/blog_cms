@@ -17,7 +17,7 @@
       <p>{{ post.search_description }} </p>
       
       {% comment %} todo remove this later {% endcomment %}
-      <div class="prose max-w-full">
+      <div class="prose max-w-full !text-coffee-dark">
         {% for block in post.body %}
           {% if block.block_type == 'heading' %}
             <h1>{{ block.value }}</h1>
