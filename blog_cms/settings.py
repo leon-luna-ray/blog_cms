@@ -10,13 +10,13 @@ BASE_DIR = os.path.dirname(PROJECT_DIR)
 
 ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS").split(",")
 DATABASE_URL = os.getenv("DATABASE_URL")
-DEBUG = int(os.getenv("DEBUG", default=1))
+DEBUG = int(os.getenv("DEBUG", default=0))
 SECRET_KEY = os.getenv("SECRET_KEY")
 USE_S3 = os.getenv("USE_S3", default=False)
 
 if not DEBUG:
     print("✴️ Production settings")
-    CSRF_TRUSTED_ORIGINS = os.getenv("CSRF_TRUSTED_ORIGINS").split(',')
+    CSRF_TRUSTED_ORIGINS = [os.getenv("CSRF_TRUSTED_ORIGINS")]
 else:
     print("🐞 Debug settings")
 
