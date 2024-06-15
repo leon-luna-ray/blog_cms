@@ -31,8 +31,8 @@ if USE_S3:
     AWS_QUERY_STRING_AUTH = False
     AWS_LOCATION = 'static'
     STATICFILES_STORAGE="whitenoise.storage.CompressedManifestStaticFilesStorage"
-    MEDIA_URL = "https://%s/" % AWS_S3_CUSTOM_DOMAIN
     DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
+    MEDIA_URL = "https://%s/" % AWS_S3_CUSTOM_DOMAIN
 
 else:
     STATICFILES_STORAGE = "django.contrib.staticfiles.storage.StaticFilesStorage"
