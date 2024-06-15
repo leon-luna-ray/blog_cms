@@ -8,15 +8,15 @@ load_dotenv()
 PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR = os.path.dirname(PROJECT_DIR)
 
-ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS").split(",")
+ALLOWED_HOSTS = ['blogcms-rldev.up.railway.app', '127.0.0.1','localhost']
 DATABASE_URL = os.getenv("DATABASE_URL")
-DEBUG = int(os.getenv("DEBUG", default=1))
+DEBUG = int(os.getenv("DEBUG", default=0))
 SECRET_KEY = os.getenv("SECRET_KEY")
 USE_S3 = os.getenv("USE_S3", default=False)
 
 if not DEBUG:
     print("✴️ Production settings")
-    CSRF_TRUSTED_ORIGINS = os.getenv("CSRF_TRUSTED_ORIGINS").split(',')
+    CSRF_TRUSTED_ORIGINS = ['https://blogcms-rldev.up.railway.app']
 else:
     print("🐞 Debug settings")
 
