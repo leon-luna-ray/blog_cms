@@ -34,7 +34,7 @@ RUN chown django /entrypoint
 
 WORKDIR /app
 
-RUN mkdir /app/static
+RUN mkdir /app/staticfiles
 # RUN mkdir /app/media
 
 COPY . .
