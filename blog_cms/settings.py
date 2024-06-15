@@ -12,15 +12,30 @@ ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS").split(",")
 DATABASE_URL = os.getenv("DATABASE_URL")
 DEBUG = int(os.getenv("DEBUG", default=1))
 SECRET_KEY = os.getenv("SECRET_KEY")
+USE_S3 = os.getenv("USE_S3", default=False)
 
 if not DEBUG:
     print("✴️ Production settings")
     CSRF_TRUSTED_ORIGINS = os.getenv("CSRF_TRUSTED_ORIGINS").split(',')
-    STATICFILES_STORAGE="whitenoise.storage.CompressedManifestStaticFilesStorage"
-
 else:
     print("🐞 Debug settings")
+
+if USE_S3:
+    print("🚀 Using S3")
+    AWS_STORAGE_BUCKET_NAME = os.getenv('AWS_STORAGE_BUCKET_NAME')
+    AWS_S3_ACCESS_KEY_ID = os.getenv('AWS_S3_ACCESS_KEY_ID')
+    AWS_S3_SECRET_ACCESS_KEY = os.getenv('AWS_S3_SECRET_ACCESS_KEY')
+    AWS_S3_CUSTOM_DOMAIN = os.getenv('AWS_S3_CUSTOM_DOMAIN')
+    AWS_QUERY_STRING_AUTH = False
+    AWS_LOCATION = 'static'
+    DEFAULT_FILE_STORAGE = 'blog_cms.storage_backends.MediaStorage'
+    STATICFILES_STORAGE="whitenoise.storage.CompressedManifestStaticFilesStorage"
+    MEDIA_URL = "https://%s/" % AWS_S3_CUSTOM_DOMAIN
+
+else:
     STATICFILES_STORAGE = "django.contrib.staticfiles.storage.StaticFilesStorage"
+    MEDIA_URL = "/media/"
+
 
 LOGGING = {
     'version': 1,
@@ -69,6 +84,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django_extensions",
     'webpack_boilerplate',
+    "storages",
 ]
 
 MIDDLEWARE = [
@@ -163,11 +179,12 @@ STATIC_ROOT = os.path.join(BASE_DIR, "static")
 STATIC_URL = "/static/"
 
 MEDIA_ROOT = os.path.join(BASE_DIR, "media")
-MEDIA_URL = "/media/"
 
 WEBPACK_LOADER = {
     'MANIFEST_FILE': os.path.join(BASE_DIR, "frontend/build/manifest.json"),
 }
+
+
 
 # Wagtail settings
 
