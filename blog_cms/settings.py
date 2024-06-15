@@ -10,7 +10,7 @@ BASE_DIR = os.path.dirname(PROJECT_DIR)
 
 ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS").split(",")
 DATABASE_URL = os.getenv("DATABASE_URL")
-DEBUG = int(os.getenv("DEBUG", default=0))
+DEBUG = int(os.getenv("DEBUG", default=1))
 SECRET_KEY = os.getenv("SECRET_KEY")
 USE_S3 = os.getenv("USE_S3", default=False)
 
