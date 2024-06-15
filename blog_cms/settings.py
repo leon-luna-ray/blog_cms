@@ -37,22 +37,17 @@ else:
     STATICFILES_STORAGE = "django.contrib.staticfiles.storage.StaticFilesStorage"
     MEDIA_URL = "/media/"
 
-
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
     'handlers': {
         'console': {
-            'level': 'ERROR',  # Change this
             'class': 'logging.StreamHandler',
         },
     },
-    'loggers': {
-        'django': {
-            'handlers': ['console'],
-            'level': 'ERROR',  # And this
-            'propagate': False, 
-        },
+    'root': {
+        'handlers': ['console'],
+        'level': 'WARNING',
     },
 }
 
@@ -63,6 +58,7 @@ INSTALLED_APPS = [
     "apps.search",
     "apps.base",
     "apps.blog",
+
     "wagtail.contrib.forms",
     "wagtail.contrib.redirects",
     'wagtail.contrib.routable_page',
@@ -77,6 +73,7 @@ INSTALLED_APPS = [
     "wagtail",
     "modelcluster",
     "taggit",
+
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -172,6 +169,7 @@ STATICFILES_FINDERS = [
     "django.contrib.staticfiles.finders.AppDirectoriesFinder",
 ]
 STATICFILES_DIRS = [
+    os.path.join(PROJECT_DIR, "static"),
     os.path.join(BASE_DIR, "frontend/build"),
 ]
 
