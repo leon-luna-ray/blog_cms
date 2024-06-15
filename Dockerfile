@@ -34,8 +34,8 @@ RUN chown django /entrypoint
 
 WORKDIR /app
 
-RUN mkdir /app/static
-RUN mkdir /app/media
+RUN mkdir /app/staticfiles
+# RUN mkdir /app/media
 
 COPY . .
 COPY --from=frontend-builder /app/frontend/build /app/frontend/build

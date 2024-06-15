@@ -9,6 +9,7 @@ PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR = os.path.dirname(PROJECT_DIR)
 
 ALLOWED_HOSTS = ['blogcms-rldev.up.railway.app', '127.0.0.1','localhost']
+CSRF_TRUSTED_ORIGINS = ['https://blogcms-rldev.up.railway.app']
 DATABASE_URL = os.getenv("DATABASE_URL")
 DEBUG = int(os.getenv("DEBUG", default=0))
 SECRET_KEY = os.getenv("SECRET_KEY")
@@ -16,19 +17,19 @@ USE_S3 = os.getenv("USE_S3", default=False)
 
 if not DEBUG:
     print("✴️ Production settings")
-    CSRF_TRUSTED_ORIGINS = ['https://blogcms-rldev.up.railway.app']
 else:
     print("🐞 Debug settings")
 
 if USE_S3:
     print("🚀 Using S3")
+    DEFAULT_FILE_STORAGE = 'blog_cms.storage_backends.MediaStorage'
+
     AWS_STORAGE_BUCKET_NAME = os.getenv('AWS_STORAGE_BUCKET_NAME')
     AWS_S3_ACCESS_KEY_ID = os.getenv('AWS_S3_ACCESS_KEY_ID')
     AWS_S3_SECRET_ACCESS_KEY = os.getenv('AWS_S3_SECRET_ACCESS_KEY')
     AWS_S3_CUSTOM_DOMAIN = os.getenv('AWS_S3_CUSTOM_DOMAIN')
     AWS_QUERY_STRING_AUTH = False
     AWS_LOCATION = 'static'
-    DEFAULT_FILE_STORAGE = 'blog_cms.storage_backends.MediaStorage'
     STATICFILES_STORAGE="whitenoise.storage.CompressedManifestStaticFilesStorage"
     MEDIA_URL = "https://%s/" % AWS_S3_CUSTOM_DOMAIN
 
@@ -42,14 +43,14 @@ LOGGING = {
     'disable_existing_loggers': False,
     'handlers': {
         'console': {
-            'level': 'WARNING',
+            'level': 'ERROR',  # Change this
             'class': 'logging.StreamHandler',
         },
     },
     'loggers': {
         'django': {
             'handlers': ['console'],
-            'level': 'WARNING',
+            'level': 'ERROR',  # And this
             'propagate': False, 
         },
     },
