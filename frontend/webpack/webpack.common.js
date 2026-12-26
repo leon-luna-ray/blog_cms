@@ -1,13 +1,13 @@
-const glob = require("glob");
+const fs = require("fs");
 const Path = require("path");
 const { CleanWebpackPlugin } = require("clean-webpack-plugin");
 const CopyWebpackPlugin = require("copy-webpack-plugin");
-const WebpackAssetsManifest = require("webpack-assets-manifest");
+const { WebpackAssetsManifest } = require("webpack-assets-manifest");
 
 const getEntryObject = () => {
   const entries = {};
-  glob
-    .sync(Path.join(__dirname, "../src/application/*.{js,ts}"))
+  fs
+    .globSync(Path.join(__dirname, "../src/application/*.{js,ts}"))
     .forEach((path) => {
       const name = Path.basename(path);
       const extension = Path.extname(path);

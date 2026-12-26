@@ -1,4 +1,5 @@
 from django.db import models
+from wagtail.images.models import SourceImageIOError
 from wagtail.models import Page
 from wagtailmetadata.models import WagtailImageMetadataMixin
 from wagtail.fields import RichTextField
@@ -43,6 +44,13 @@ class BasePage(WagtailImageMetadataMixin, Page):
 
     def get_meta_image(self):
         return self.preview_thumbnail
+
+    def get_meta_image_rendition(self):
+        try:
+            return super().get_meta_image_rendition()
+        except SourceImageIOError:
+            # The file is missing: leave out the card image, still show the page
+            return None
 
     def json_ld(self):
         json = {

@@ -19,24 +19,25 @@ module.exports = merge(common, {
     hot: true,
     host: "0.0.0.0",
     port: 9091,
-    headers: {
-      "Access-Control-Allow-Origin": "*",
-    },
+    // Pages are served by Django, on another port
+    allowedOrigins: "all",
     devMiddleware: {
       writeToDisk: true,
     },
-    watchFiles: [
-      Path.join(__dirname, '../../blog_cms/**/*.py'),
-      Path.join(__dirname, '../../blog_cms/**/*.html'),
-      Path.join(__dirname, '../../apps/*/templates/**/*.html'),
-    ],
+    watchFiles: {
+      paths: [
+        Path.join(__dirname, "../../blog_cms"),
+        Path.join(__dirname, "../../apps"),
+      ],
+      options: { ignored: /__pycache__/ },
+    },
   },
   plugins: [
     new Webpack.DefinePlugin({
       "process.env.NODE_ENV": JSON.stringify("development"),
     }),
     // new StylelintPlugin({
-    //   files: Path.resolve(__dirname, "../src/**/*.s?(a|c)ss"),
+    //   files: Path.resolve(__dirname, "../src/**/*.css"),
     // }),
     // new ESLintPlugin({
     //   extensions: "js",
@@ -60,7 +61,7 @@ module.exports = merge(common, {
         loader: "babel-loader",
       },
       {
-        test: /\.(sa|sc|c)ss$/,
+        test: /\.css$/,
         use: [
           MiniCssExtractPlugin.loader,
           {
@@ -70,7 +71,6 @@ module.exports = merge(common, {
             },
           },
           "postcss-loader",
-          "sass-loader",
         ],
       },
     ],

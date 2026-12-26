@@ -3,6 +3,7 @@ from wagtail import hooks
 from wagtail.admin.ui.tables import BooleanColumn, Column
 from wagtail.admin.viewsets.model import ModelViewSet
 from wagtail.permission_policies import ModelPermissionPolicy
+from wagtail.permissions import register_permission_policy
 
 from . import get_model
 from .views import CommentDeleteView
@@ -15,6 +16,9 @@ class CommentPermissionPolicy(ModelPermissionPolicy):
         return action != "add" and super().user_has_permission(user, action)
 
 
+register_permission_policy(get_model(), CommentPermissionPolicy(get_model()))
+
+
 class CommentViewSet(ModelViewSet):
     model = get_model()
     name = "blog_comments"
@@ -22,7 +26,6 @@ class CommentViewSet(ModelViewSet):
     icon = "comment"
     menu_order = 250
     add_to_admin_menu = True
-    permission_policy = CommentPermissionPolicy(get_model())
     delete_view_class = CommentDeleteView
     form_fields = ["user_name", "user_email", "comment", "is_public", "is_removed"]
     list_display = [

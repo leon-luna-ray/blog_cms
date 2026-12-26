@@ -28,7 +28,27 @@
 
 {% block extra_js %}
   {% if page.has_markdown %}
-    {# Renders the math/tex scripts written by the markdown filter #}
-    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML" async></script>
+    <script>
+      // Only render the math/tex scripts written by the markdown filter,
+      // instead of searching the whole page for delimiters
+      window.MathJax = {
+        options: {
+          renderActions: {
+            find: [10, (doc) => {
+              for (const script of document.querySelectorAll('script[type^="math/tex"]')) {
+                const display = script.type.includes("mode=display");
+                const math = new doc.options.MathItem(script.textContent, doc.inputJax[0], display);
+                const text = document.createTextNode("");
+                script.replaceWith(text);
+                math.start = { node: text, delim: "", n: 0 };
+                math.end = { node: text, delim: "", n: 0 };
+                doc.math.push(math);
+              }
+            }, ""],
+          },
+        },
+      };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" async></script>
   {% endif %}
 {% endblock %}

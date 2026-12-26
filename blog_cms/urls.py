@@ -15,7 +15,8 @@ urlpatterns = [
     path("django-admin/", admin.site.urls),
     path("admin/", include(wagtailadmin_urls)),
     path("documents/", include(wagtaildocs_urls)),
-    path("search/", search_views.search, name="search"),
+    # Not "search/", which is the blog's own search when the blog is the site root
+    path("site-search/", search_views.search, name="search"),
     path("comments/", include("apps.custom_comments.urls")),
     path("sitemap.xml", sitemap),
     path("robots.txt", RobotsView.as_view()),

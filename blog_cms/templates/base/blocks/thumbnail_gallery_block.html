@@ -3,6 +3,6 @@
 <div class="not-prose grid grid-cols-2 md:grid-cols-3 gap-4 my-8">
   {% for item in block.value %}
     {% image item fill-400x400 as img %}
-    <img class="w-full rounded" src="{{ img.url }}" width="{{ img.width }}" height="{{ img.height }}" alt="{{ img.alt }}" />
+    <img class="w-full rounded-sm" src="{{ img.url }}" width="{{ img.width }}" height="{{ img.height }}" alt="{{ img.alt }}" />
   {% endfor %}
 </div>

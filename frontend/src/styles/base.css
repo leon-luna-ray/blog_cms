@@ -1,5 +1,3 @@
-@tailwind base;
-
 @layer base {
     body {
         @apply font-dm antialiased bg-neutral-dark text-coffee-dark dark:bg-gray-900 dark:text-neutral-light;
@@ -16,5 +14,9 @@
 
     a {
         @apply text-coffee-dark hover:text-coffee dark:text-coffee-light dark:hover:text-coffee-light;
+    }
+
+    button:not(:disabled) {
+        cursor: pointer;
     }
 }

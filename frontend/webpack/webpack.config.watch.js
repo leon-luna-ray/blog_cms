@@ -19,7 +19,7 @@ module.exports = merge(common, {
       "process.env.NODE_ENV": JSON.stringify("development"),
     }),
     new StylelintPlugin({
-      files: Path.resolve(__dirname, "../src/**/*.s?(a|c)ss"),
+      files: Path.resolve(__dirname, "../src/**/*.css"),
     }),
     new ESLintPlugin({
       extensions: "js",
@@ -43,7 +43,7 @@ module.exports = merge(common, {
         loader: "babel-loader",
       },
       {
-        test: /\.(sa|sc|c)ss$/,
+        test: /\.css$/,
         use: [
           MiniCssExtractPlugin.loader,
           {
@@ -53,7 +53,6 @@ module.exports = merge(common, {
             },
           },
           "postcss-loader",
-          "sass-loader",
         ],
       },
     ],

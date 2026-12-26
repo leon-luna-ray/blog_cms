@@ -1,0 +1,16 @@
+@import "tailwindcss" source(none);
+@import "./theme.css";
+@import "./fonts.css";
+@import "./base.css";
+@import "./components.css";
+@import "./utilities.css";
+
+@source "../../../blog_cms/templates";
+@source "../../../apps/*/templates";
+@source "../controllers";
+
+@plugin "@tailwindcss/typography";
+@plugin "@tailwindcss/forms";
+
+/* Set by the theme button, see navbar_controller.js */
+@custom-variant dark (&:where(.dark, .dark *));

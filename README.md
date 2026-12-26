@@ -16,7 +16,6 @@ This is a full stack CMS web application for my technology and coffee blog. I us
 ### Frontend
 - HTML5
 - JavaScript
-- Sass
 - Stimulus
 - TailwindCSS
 - Webpack

@@ -90,6 +90,19 @@ class PageTests(BlogTestCase):
         response = self.client.get("/blog/search/?q=strong&page=99")
         self.assertEqual(response.status_code, 200)
 
+    def test_search_with_blog_as_site_root(self):
+        # The rollback after this test does not undo the cached root paths
+        self.addCleanup(Site.clear_site_root_paths_cache)
+        self.site.root_page = self.blog
+        self.site.save()
+        self.assertContains(self.client.get("/"), 'action="/search/"')
+        response = self.client.get("/search/?q=strong")
+        self.assertEqual([p.title for p in response.context["posts"]], ["Espresso"])
+
+    def test_site_search(self):
+        response = self.client.get(reverse("search"), {"query": "espresso"})
+        self.assertContains(response, "Espresso")
+
     def test_post_meta(self):
         response = self.client.get(self.post_url)
         canonical = f"{self.site.root_url}{self.post_url}"
@@ -107,8 +120,8 @@ class PageTests(BlogTestCase):
         self.assertContains(response, 'class="language-python"')
         self.assertContains(response, '<script type="math/tex; mode=display">x^2')
         self.assertContains(response, "$5 or $6")
-        self.assertContains(response, "MathJax.js")
-        self.assertNotContains(self.client.get(self.post_url), "MathJax.js")
+        self.assertContains(response, "tex-chtml.js")
+        self.assertNotContains(self.client.get(self.post_url), "tex-chtml.js")
 
     def test_sitemap_and_robots(self):
         sitemap = self.client.get("/sitemap.xml")
