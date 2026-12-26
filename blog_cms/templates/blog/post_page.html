@@ -1,14 +1,34 @@
 {% extends 'base.html' %}
-{% load wagtailcore_tags wagtailimages_tags %}
+{% load wagtailcore_tags wagtailimages_tags comments %}
 
 {% block content %}
-  <div class="prose max-w-full">
-    {% image page.header_image original as header_image %}
-    <img src="{{ header_image.url }}" alt="{{ header_image.alt }}" /> <h1>{{ page.title }}</h1>
-    <hr />
-    <div></div>
-  </div>
-  <div class="prose max-w-full">
-    {% include 'base/components/streamfield.html' %}
-  </div>
+  <article>
+    <div class="prose max-w-full dark:prose-invert">
+      {% if page.header_image %}
+        {% image page.header_image width-1200 as header_image %}
+        <img src="{{ header_image.url }}" width="{{ header_image.width }}" height="{{ header_image.height }}" alt="{{ header_image.alt }}" />
+      {% endif %}
+      <h1>{{ page.title }}</h1>
+      <p><time datetime="{{ page.post_date|date:'c' }}">{{ page.post_date|date }}</time></p>
+      <hr />
+    </div>
+    <div class="prose max-w-full dark:prose-invert" data-controller="highlight">
+      {% include 'base/components/streamfield.html' %}
+    </div>
+  </article>
+
+  {% if not request.is_preview %}
+    <section id="comments" class="mt-10">
+      <h2 class="text-2xl mb-4">Comments</h2>
+      {% render_comment_list for page %}
+      {% render_comment_form for page %}
+    </section>
+  {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+  {% if page.has_markdown %}
+    {# Renders the math/tex scripts written by the markdown filter #}
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML" async></script>
+  {% endif %}
 {% endblock %}

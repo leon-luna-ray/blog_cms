@@ -1,0 +1,14 @@
+{# Renders "form". The comment honeypot stays in the page, but out of sight. #}
+{{ form.non_field_errors }}
+{% for field in form %}
+  {% if field.is_hidden %}
+    {{ field }}
+  {% else %}
+    <div class="{% if field.name == 'honeypot' %}hidden{% else %}mb-4{% endif %}">
+      {% if field.label %}<label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>{% endif %}
+      {{ field }}
+      {% if field.help_text %}<p class="text-sm">{{ field.help_text }}</p>{% endif %}
+      {{ field.errors }}
+    </div>
+  {% endif %}
+{% endfor %}

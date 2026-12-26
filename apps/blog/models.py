@@ -1,34 +1,48 @@
 import datetime
+import re
+from html import unescape
+
 from django.http import Http404
 from django.db import models
+from django.utils import timezone
+from django.utils.formats import date_format
 from django.utils.functional import cached_property
-from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
+from django.utils.html import strip_tags
+from django.utils.text import Truncator
+from django.core.paginator import Paginator
 from modelcluster.fields import ParentalKey
 from modelcluster.tags import ClusterTaggableManager
 from taggit.models import Tag as TaggitTag, TaggedItemBase
 from wagtail.models import Page
-from wagtail.admin.panels import FieldPanel, InlinePanel
+from wagtail.admin.panels import (
+    FieldPanel,
+    FieldRowPanel,
+    InlinePanel,
+    MultiFieldPanel,
+)
+from wagtail.admin.mail import send_mail
+from wagtail.contrib.forms.models import AbstractEmailForm, AbstractFormField
+from wagtail.search import index
 from wagtail.snippets.models import register_snippet
-from wagtail.fields import StreamField
+from wagtail.fields import RichTextField, StreamField
 from wagtail.contrib.routable_page.models import RoutablePageMixin, route
+from wagtailcaptcha.models import WagtailCaptchaEmailForm
 
 from apps.base.models import BasePage
 from apps.base.models.blocks import BodyBlock
+from apps.blog.utils import render_markdown
 
 
 class BlogPage(RoutablePageMixin, BasePage):
+    posts_per_page = 10
+
+    # Describes the active filter, e.g. "tag: django". Set by the routes below.
+    filter_type = None
+    filter_term = None
+
     def get_paginated_posts(self, request, qs):
-        paginator = Paginator(qs, 2)
-        page = request.GET.get("page")
-
-        try:
-            posts = paginator.page(page)
-        except PageNotAnInteger:
-            posts = paginator.page(1)
-        except EmptyPage:
-            posts = paginator.object_list.none()
-
-        return posts
+        # get_page() falls back to the first/last page for invalid numbers
+        return Paginator(qs, self.posts_per_page).get_page(request.GET.get("page"))
 
     def get_posts(self):
         return PostPage.objects.descendant_of(self).live().order_by("-post_date")
@@ -36,17 +50,25 @@ class BlogPage(RoutablePageMixin, BasePage):
     def get_context(self, request, *args, **kwargs):
         context = super(BlogPage, self).get_context(request, *args, **kwargs)
         context["blog_page"] = self
-        context["posts"] = self.posts
+        context["posts"] = self.get_paginated_posts(request, self.posts)
         return context
 
     @route(r"^(\d{4})/$")
     @route(r"^(\d{4})/(\d{2})/$")
     @route(r"^(\d{4})/(\d{2})/(\d{2})/$")
     def post_by_date(self, request, year, month=None, day=None, *args, **kwargs):
+        try:
+            date = datetime.date(int(year), int(month or 1), int(day or 1))
+        except ValueError:
+            raise Http404
+        self.filter_type = "date"
+        self.filter_term = year
         self.posts = self.get_posts().filter(post_date__year=year)
         if month:
+            self.filter_term = date_format(date, "F Y")
             self.posts = self.posts.filter(post_date__month=month)
         if day:
+            self.filter_term = date_format(date)
             self.posts = self.posts.filter(post_date__day=day)
         return self.render(request)
 
@@ -59,18 +81,39 @@ class BlogPage(RoutablePageMixin, BasePage):
 
     @route(r"^tag/(?P<tag>[-\w]+)/$")
     def post_by_tag(self, request, tag, *args, **kwargs):
+        self.filter_type = "tag"
+        self.filter_term = tag
         self.posts = self.get_posts().filter(tags__slug=tag)
         return self.render(request)
 
     @route(r"^category/(?P<category>[-\w]+)/$")
     def post_by_category(self, request, category, *args, **kwargs):
+        self.filter_type = "category"
+        self.filter_term = category
         self.posts = self.get_posts().filter(categories__blog_category__slug=category)
+        return self.render(request)
+
+    @route(r"^search/$")
+    def post_search(self, request, *args, **kwargs):
+        search_query = request.GET.get("q", "").strip()
+        self.posts = self.get_posts()
+        if search_query:
+            self.filter_type = "search"
+            self.filter_term = search_query
+            self.posts = self.posts.search(search_query)
         return self.render(request)
 
     @route(r"^$")
     def post_list(self, request, *args, **kwargs):
         self.posts = self.get_posts()
         return self.render(request)
+
+    def get_sitemap_urls(self, request=None):
+        # Posts are listed here with their dated URLs, see PostPage below
+        return super().get_sitemap_urls(request) + [
+            {"location": post.canonical_url, "lastmod": post.last_published_at}
+            for post in self.get_posts()
+        ]
 
 
 class PostPage(BasePage):
@@ -84,7 +127,7 @@ class PostPage(BasePage):
     tags = ClusterTaggableManager(through="blog.PostPageTag", blank=True)
     body = StreamField(BodyBlock(), blank=True, use_json_field=True)
     post_date = models.DateTimeField(
-        verbose_name="Post date", default=datetime.datetime.today
+        verbose_name="Post date", default=timezone.now
     )
 
     def get_context(self, request, *args, **kwargs):
@@ -101,7 +144,43 @@ class PostPage(BasePage):
         from apps.blog.templatetags.blogapp_tags import post_page_date_slug_url
 
         blog_page = self.blog_page
-        return post_page_date_slug_url(self, blog_page)
+        return post_page_date_slug_url(self, blog_page, absolute=True)
+
+    @cached_property
+    def excerpt(self):
+        """Search description, or else the start of the first text block."""
+        if self.search_description:
+            return self.search_description
+        for block in self.body:
+            if block.block_type == "paragraph":
+                html = block.value.source
+            elif block.block_type == "markdown":
+                html = render_markdown(block.value)
+            else:
+                continue
+            # Keep words in neighbouring blocks apart once tags are removed
+            html = re.sub(r"</(p|li|h[1-6]|td|th|pre)>|<br\s*/?>", r"\g<0> ", html)
+            text = unescape(strip_tags(html))
+            if text.strip():
+                return Truncator(" ".join(text.split())).words(40)
+        return ""
+
+    @cached_property
+    def has_markdown(self):
+        return any(block.block_type == "markdown" for block in self.body)
+
+    def get_meta_description(self):
+        return self.excerpt
+
+    def get_meta_image(self):
+        return self.preview_thumbnail or self.header_image
+
+    def get_sitemap_urls(self, request=None):
+        return []
+
+    search_fields = BasePage.search_fields + [
+        index.SearchField("body"),
+    ]
 
     content_panels = BasePage.content_panels + [
         FieldPanel("header_image"),
@@ -155,3 +234,45 @@ class PostPageBlogCategory(models.Model):
 
 class PostPageTag(TaggedItemBase):
     content_object = ParentalKey("PostPage", related_name="post_tags")
+
+
+class FormField(AbstractFormField):
+    page = ParentalKey(
+        "blog.FormPage", on_delete=models.CASCADE, related_name="form_fields"
+    )
+
+
+class FormPage(BasePage, WagtailCaptchaEmailForm):
+    thank_you_text = RichTextField(blank=True)
+
+    content_panels = AbstractEmailForm.content_panels + [
+        InlinePanel("form_fields", label="Form fields"),
+        FieldPanel("thank_you_text"),
+        MultiFieldPanel(
+            [
+                FieldRowPanel(
+                    [
+                        FieldPanel("from_address"),
+                        FieldPanel("to_address"),
+                    ]
+                ),
+                FieldPanel("subject"),
+            ],
+            "Email notification",
+        ),
+    ]
+
+    def send_mail(self, form):
+        """Same as Wagtail's, but replying to the email answers the visitor."""
+        reply_to = [
+            form.cleaned_data[field.clean_name]
+            for field in self.get_form_fields()
+            if field.field_type == "email" and form.cleaned_data.get(field.clean_name)
+        ]
+        send_mail(
+            self.subject,
+            self.render_email(form),
+            [address.strip() for address in self.to_address.split(",")],
+            self.from_address,
+            reply_to=reply_to[:1],
+        )

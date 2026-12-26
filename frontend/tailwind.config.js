@@ -38,6 +38,20 @@ module.exports = {
           dark: '#CCCCCC',
         },
       },
+      typography: ({ theme }) => ({
+        DEFAULT: {
+          css: {
+            // Matches the background of the highlight.js theme
+            pre: { backgroundColor: '#23241f' },
+            'pre code.hljs': { padding: 0 },
+            '--tw-prose-body': theme('colors.coffee.dark'),
+            '--tw-prose-headings': theme('colors.coffee.dark'),
+            '--tw-prose-links': theme('colors.coffee.dark'),
+            '--tw-prose-bold': theme('colors.coffee.dark'),
+            '--tw-prose-invert-body': theme('colors.neutral.light'),
+          },
+        },
+      }),
       fontFamily: {
         dm: ['DM Sans', 'sans-serif'],
         lora: ['Lora', 'serif'],
@@ -47,5 +61,6 @@ module.exports = {
   },
   plugins: [
     require('@tailwindcss/typography'),
+    require('@tailwindcss/forms'),
   ],
 }

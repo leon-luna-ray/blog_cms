@@ -15,11 +15,14 @@ services:
     tty: true
     env_file:
       - ./.env/.dev-sample
+    environment:
+      DEBUG: 1
     depends_on:
       - db
 
   db:
-    image: postgres
+    # The db-data volume was created by Postgres 16; newer versions cannot read it
+    image: postgres:16
     container_name: blog-db
     environment:
         POSTGRES_PASSWORD: root

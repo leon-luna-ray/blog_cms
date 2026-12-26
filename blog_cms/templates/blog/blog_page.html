@@ -2,61 +2,47 @@
 {% load wagtailcore_tags wagtailimages_tags blogapp_tags %}
 
 {% block content %}
+  {% if page.filter_term %}
+    <h1 class="card px-6 py-4 mb-4">{{ page.filter_type|capfirst }}: {{ page.filter_term }}</h1>
+  {% else %}
+    <h1 class="sr-only">{{ page.title }}</h1>
+  {% endif %}
+
   {% for post in posts %}
-    <div class="mb-4 rounded-lg border border-opacity-75 border-gray-300 shadow-xl overflow-hidden">
+    {% post_page_date_slug_url post blog_page as post_url %}
+    <article class="card mb-4">
       {% if post.header_image %}
-        {% image post.header_image original as header_image %}
-        <a href="{% post_page_date_slug_url post blog_page %}">
-          <img src="{{ header_image.url }}"> 
+        {% image post.header_image width-1200 as header_image %}
+        <a href="{{ post_url }}" tabindex="-1" aria-hidden="true">
+          <img src="{{ header_image.url }}" width="{{ header_image.width }}" height="{{ header_image.height }}" alt="" />
         </a>
       {% endif %}
-    <div class="p-6">
-      <h2 class="title-font text-3xl text-blue-900 mb-6">
-        <a href="{% post_page_date_slug_url post blog_page %}">{{ post.title }}</a> 
-      </h2>
-      <p>{{ post.search_description }} </p>
-      
-      {% comment %} todo remove this later {% endcomment %}
-      <div class="post-preview prose max-w-full !text-coffee-dark">
-        {% for block in post.body %}
-          {% if block.block_type == 'heading' %}
-            <h1>{{ block.value }}</h1>
-          {% elif block.block_type == 'paragraph' %}
-            <p>{{ block.value|richtext }}</p>
-          {% endif %}
-        {% endfor %}
+      <div class="p-6">
+        <h2 class="text-3xl mb-6">
+          <a href="{{ post_url }}">{{ post.title }}</a>
+        </h2>
+        {% if post.excerpt %}<p class="mb-6">{{ post.excerpt }}</p>{% endif %}
+        <a href="{{ post_url }}" class="btn" aria-label="Read more: {{ post.title }}">Read more &rarr;</a>
       </div>
-
-      {% comment %} TODO add this back in later {% endcomment %}
-      {% comment %} <a href="{% post_page_date_slug_url post blog_page %}" class="px-4 py-3 text-white bg-blue- ,→500 border border-blue-500 hover:bg-blue-600 rounded-lg">Read More &rarr;</a> {% endcomment %}
-
-    </div>
-    <div class="bg-gray-100 px-6 py-4">
-        <h4 class="text-base text-gray-900">Posted on {{ post.last_published_at }}</h4>
+      <div class="card-header">
+        Posted on <time datetime="{{ post.post_date|date:'c' }}">{{ post.post_date|date }}</time>
       </div>
-    </div>
+    </article>
+  {% empty %}
+    <p>No posts found.</p>
   {% endfor %}
-  {# Pagination #}
-  <nav aria-label="Page navigation">
-    <ul class="flex pl-0 rounded list-none flex-wrap">
-      {% if posts.has_previous %}
-        <li>
-          <a href="{% url_replace request page=posts.previous_page_number %}" class="text-blue-500 dark:text-white inline-block py-2 px-4 bg-white border border-gray- -300 border-r-0 rounded-l-lg hover:bg-blue-500 hover:text-white">Previous</a>
-        </li>
-      {% else %}
-        <li>
-          <a href="#" class="pointer-events-none text-gray-300 inline-block py-2 px-4 bg-white ￿ -border border-gray-300 border-r-0 rounded-l-lg hover:bg-blue-500 hover:text-white">Previous</a>
-        </li>
-      {% endif %}
-      {% if posts.has_next %}
-        <li>
-          <a href="{% url_replace request page=posts.next_page_number %}" class="text-blue-500 dark:text-white inline-block py-2 px-4 bg-white border border-gray- -300 rounded-r-lg hover:bg-blue-500 hover:text-white">Next</a>
-        </li>
-      {% else %}
-        <li>
-          <a href="#" class="pointer-events-none text-gray-300 inline-block py-2 px-4 bg-white ￿ -border border-gray-300 rounded-r-lg hover:bg-blue-500 hover:text-white">Next</a>
-        </li>
-      {% endif %}
-    </ul>
-  </nav>
+
+  {% if posts.has_other_pages %}
+    <nav aria-label="Page navigation">
+      <ul class="flex items-center gap-4">
+        {% if posts.has_previous %}
+          <li><a href="{% url_replace request page=posts.previous_page_number %}" class="btn" rel="prev">Previous</a></li>
+        {% endif %}
+        <li>Page {{ posts.number }} of {{ posts.paginator.num_pages }}</li>
+        {% if posts.has_next %}
+          <li><a href="{% url_replace request page=posts.next_page_number %}" class="btn" rel="next">Next</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% endif %}
 {% endblock %}

@@ -1,22 +1,32 @@
-{% load static wagtailcore_tags wagtailuserbar webpack_loader %}
+{% load static wagtailcore_tags wagtailuserbar webpack_loader wagtailmetadata_tags %}
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="{% if request.COOKIES.theme == 'dark' %}dark{% endif %}">
     <head>
         <meta charset="utf-8" />
+        {% if page.get_meta_title %}
+        {# Includes the title, description and social card #}
+        {% meta_tags page %}
+        {% else %}
         <title>
-            {% block title %}
-            {% if page.seo_title %}{{ page.seo_title }}{% else %}{{ page.title }}{% endif %}
-            {% endblock %}
+            {% block title %}{% endblock %}
             {% block title_suffix %}
             {% wagtail_site as current_site %}
             {% if current_site and current_site.site_name %}- {{ current_site.site_name }}{% endif %}
             {% endblock %}
         </title>
-        <meta name="description" content="" />
+        {% endif %}
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {% if page.canonical_url %}
             <link rel="canonical" href="{{ page.canonical_url }}"/> 
+        {% endif %}
+        {% if not request.COOKIES.theme %}
+        <script>
+            // First visit: follow the system preference before anything is painted
+            if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+                document.documentElement.classList.add("dark");
+            }
+        </script>
         {% endif %}
         {# Global stylesheets #}
         {% stylesheet_pack 'app' %}
@@ -31,7 +41,7 @@
         {% include 'base/components/navbar.html' %}
         <div class="w-full max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
             <div class="flex flex-row flex-wrap py-4">
-            <main role="main" class="w-full sm:w-2/3 md:w-3/4 lg:w-8/12 px-2 mb-4">
+            <main class="w-full sm:w-2/3 md:w-3/4 lg:w-8/12 px-2 mb-4">
                 {% block content %}
                 {% endblock %}
             </main>
@@ -40,5 +50,10 @@
         </div>
         {% include 'base/components/footer.html' %}
         </div>
+        {# Global javascript #}
+        {% javascript_pack 'app' %}
+        {% block extra_js %}
+        {# Override this in templates to add extra javascript #}
+        {% endblock %}
     </body>
 </html>

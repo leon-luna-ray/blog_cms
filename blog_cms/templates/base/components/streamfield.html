@@ -22,6 +22,12 @@
             <div>
                 {% include 'base/blocks/image_carousel_block.html' with block=block only %} 
             </div>
+        {% elif block.block_type == 'thumbnail_gallery' %}
+            {% include 'base/blocks/thumbnail_gallery_block.html' with block=block only %}
+        {% elif block.block_type == 'markdown' %}
+            <div>
+                {{ block.value|markdown }}
+            </div>
         {% else %}
             <section class="block-{{ block.block_type }}">
                 {{ block }} 
