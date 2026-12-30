@@ -1,27 +1,27 @@
-@theme {
-    --color-coffee-light: #d4a876;
-    --color-coffee: #8e583e;
-    --color-coffee-dark: #5c342a;
-    --color-code-light: #91d2f4;
-    --color-code: #61a5c2;
-    --color-code-dark: #3a748f;
-    --color-neutral-light: #f4f4f4;
-    --color-neutral: #e5e5e5;
-    --color-neutral-dark: #ccc;
-    --font-dm: "DM Sans", sans-serif;
-    --font-lora: "Lora", serif;
-    --font-orbitron: "Orbitron", sans-serif;
+@theme inline {
+    --color-paper: var(--paper);
+    --color-ink: var(--ink);
+    --color-grid: var(--grid);
+    --color-pencil: var(--pencil);
+    --font-sans: "Schibsted Grotesk Variable", sans-serif;
+    --font-mono: "Sometype Mono", monospace;
+    --font-hand: "Kalam", cursive;
 }
 
-@utility container {
-    margin-inline: auto;
-    padding-inline: 1.5rem;
+:root {
+    color-scheme: light;
 
-    @variant md {
-        padding-inline: 2rem;
-    }
+    --paper: #fff;
+    --ink: #1a3799;
+    --grid: #d6e0f7;
+    --pencil: #cf2a27;
+}
 
-    @variant lg {
-        padding-inline: 4rem;
-    }
+.dark {
+    color-scheme: dark;
+
+    --paper: #10224f;
+    --ink: #f0f4ff;
+    --grid: #223a75;
+    --pencil: #ff8d80;
 }

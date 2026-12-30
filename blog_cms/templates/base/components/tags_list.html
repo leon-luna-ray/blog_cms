@@ -1,12 +1,9 @@
 {% load wagtailroutablepage_tags %}
 
-<div class="card mb-4">
-  <h2 class="card-header">Tags</h2>
-  <ul class="flex flex-wrap gap-2 px-6 py-4">
+{% if tags %}
+  <nav class="footer-tags" aria-label="Tags">
     {% for tag in tags %}
-      <li><a href="{% routablepageurl blog_page "post_by_tag" tag.slug %}" class="tag">{{ tag }}</a></li>
-    {% empty %}
-      <li>No tags yet</li>
+      <a href="{% routablepageurl blog_page "post_by_tag" tag.slug %}">{{ tag }}</a>
     {% endfor %}
-  </ul>
-</div>
+  </nav>
+{% endif %}

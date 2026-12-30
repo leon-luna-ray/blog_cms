@@ -6,33 +6,36 @@
 {% block title %}Search{% endblock %}
 
 {% block content %}
-<h1>Search</h1>
+  <div class="sheet">
+    <h1>Search</h1>
 
-<form action="{% url 'search' %}" method="get">
-    <input type="text" name="query"{% if search_query %} value="{{ search_query }}"{% endif %}>
-    <input type="submit" value="Search" class="button">
-</form>
+    <form action="{% url 'search' %}" method="get" class="site-form flex gap-2">
+      <input type="search" name="query" aria-label="Search the site"{% if search_query %} value="{{ search_query }}"{% endif %} />
+      <button type="submit" class="btn">Search</button>
+    </form>
 
-{% if search_results %}
-<ul>
-    {% for result in search_results %}
-    <li>
-        <h4><a href="{% pageurl result %}">{{ result }}</a></h4>
-        {% if result.search_description %}
-        {{ result.search_description }}
-        {% endif %}
-    </li>
-    {% endfor %}
-</ul>
+    {% if search_results %}
+      <ul class="results">
+        {% for result in search_results %}
+          <li>
+            <h2><a href="{% pageurl result %}">{{ result }}</a></h2>
+            {% if result.search_description %}<p>{{ result.search_description }}</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
 
-{% if search_results.has_previous %}
-<a href="{% url 'search' %}?query={{ search_query|urlencode }}&amp;page={{ search_results.previous_page_number }}">Previous</a>
-{% endif %}
-
-{% if search_results.has_next %}
-<a href="{% url 'search' %}?query={{ search_query|urlencode }}&amp;page={{ search_results.next_page_number }}">Next</a>
-{% endif %}
-{% elif search_query %}
-No results found
-{% endif %}
+      {% if search_results.has_other_pages %}
+        <nav class="pagination" aria-label="Page navigation">
+          {% if search_results.has_previous %}
+            <a href="{% url 'search' %}?query={{ search_query|urlencode }}&amp;page={{ search_results.previous_page_number }}" class="btn" rel="prev">Previous</a>
+          {% endif %}
+          {% if search_results.has_next %}
+            <a href="{% url 'search' %}?query={{ search_query|urlencode }}&amp;page={{ search_results.next_page_number }}" class="btn" rel="next">Next</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% elif search_query %}
+      <p>No results found.</p>
+    {% endif %}
+  </div>
 {% endblock %}

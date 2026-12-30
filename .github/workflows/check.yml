@@ -1,0 +1,114 @@
+name: Pre-deploy checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches-ignore: [main]
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          package-manager-cache: false
+      - name: Install packages
+        run: |
+          npm install --global yarn@1 --force
+          yarn install
+      - name: Lint JavaScript
+        run: yarn eslint src
+      - name: Lint CSS
+        run: yarn stylelint "src/**/*.css"
+
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          package-manager-cache: false
+      - name: Install packages
+        run: |
+          npm install --global yarn@1 --force
+          yarn install
+      - name: Build
+        run: yarn build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: frontend-build
+          path: frontend/build
+          if-no-files-found: error
+          retention-days: 1
+
+  django:
+    name: ${{ matrix.name }}
+    needs: frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Migrations
+            command: makemigrations --check --dry-run
+          - name: Tests
+            command: test
+    services:
+      postgres:
+        # Same version as docker-compose.yml
+        image: postgres:19
+        env:
+          POSTGRES_PASSWORD: root
+          POSTGRES_DB: blog_cms_www
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:root@localhost:5432/blog_cms_www
+      SECRET_KEY: only-for-tests
+      RECAPTCHA_PUBLIC_KEY: only-for-tests
+      RECAPTCHA_PRIVATE_KEY: only-for-tests
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: frontend-build
+          path: frontend/build
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+      - name: Install Python packages
+        run: |
+          pip install poetry
+          poetry config virtualenvs.create false
+          poetry install --only main --no-root --no-interaction
+      - name: ${{ matrix.name }}
+        run: python manage.py ${{ matrix.command }}

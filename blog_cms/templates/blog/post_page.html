@@ -1,28 +1,56 @@
 {% extends 'base.html' %}
-{% load wagtailcore_tags wagtailimages_tags comments %}
+{% load wagtailcore_tags wagtailimages_tags wagtailroutablepage_tags blogapp_tags comments %}
 
 {% block content %}
-  <article>
-    <div class="prose max-w-full dark:prose-invert">
-      {% if page.header_image %}
-        {% image page.header_image width-1200 as header_image %}
-        <img src="{{ header_image.url }}" width="{{ header_image.width }}" height="{{ header_image.height }}" alt="{{ header_image.alt }}" />
-      {% endif %}
+  <article class="sheet">
+    <header>
+      <p class="sheet-meta">
+        <time datetime="{{ page.post_date|date:'c' }}">{{ page.post_date|date }}</time>
+        {% for category in page.categories.all %}
+          <a href="{% routablepageurl blog_page "post_by_category" category.blog_category.slug %}">{{ category.blog_category.name }}</a>
+        {% endfor %}
+        {% for tag in page.tags.all %}
+          <a href="{% routablepageurl blog_page "post_by_tag" tag.slug %}">{{ tag }}</a>
+        {% endfor %}
+      </p>
       <h1>{{ page.title }}</h1>
-      <p><time datetime="{{ page.post_date|date:'c' }}">{{ page.post_date|date }}</time></p>
-      <hr />
-    </div>
-    <div class="prose max-w-full dark:prose-invert" data-controller="highlight">
+      {% if page.note %}<p class="handwritten">{{ page.note }}</p>{% endif %}
+    </header>
+
+    {% with details=page.details.all %}
+      {% if page.header_image or details %}
+        <div class="sheet-facts">
+          {% if page.header_image %}
+            {% image page.header_image width-1200 as header_image %}
+            <img src="{{ header_image.url }}" width="{{ header_image.width }}" height="{{ header_image.height }}" alt="{{ header_image.alt }}" />
+          {% endif %}
+          {% if details %}{% include 'base/components/details.html' %}{% endif %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="prose" data-controller="highlight">
       {% include 'base/components/streamfield.html' %}
     </div>
+
+    {% if not request.is_preview %}
+      <section id="comments">
+        <h2>Comments</h2>
+        {% render_comment_list for page %}
+        {% render_comment_form for page %}
+      </section>
+    {% endif %}
   </article>
 
-  {% if not request.is_preview %}
-    <section id="comments" class="mt-10">
-      <h2 class="text-2xl mb-4">Comments</h2>
-      {% render_comment_list for page %}
-      {% render_comment_form for page %}
-    </section>
+  {% if page.older_post or page.newer_post %}
+    <nav class="more-posts" aria-label="More posts">
+      {% if page.older_post %}
+        <a href="{% post_page_date_slug_url page.older_post blog_page %}" rel="prev"><small>Older</small>{{ page.older_post.title }}</a>
+      {% endif %}
+      {% if page.newer_post %}
+        <a href="{% post_page_date_slug_url page.newer_post blog_page %}" rel="next"><small>Newer</small>{{ page.newer_post.title }}</a>
+      {% endif %}
+    </nav>
   {% endif %}
 {% endblock %}
 

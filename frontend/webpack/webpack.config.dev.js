@@ -21,6 +21,7 @@ module.exports = merge(common, {
     port: 9091,
     // Pages are served by Django, on another port
     allowedOrigins: "all",
+    headers: { "Access-Control-Allow-Origin": "*" },
     devMiddleware: {
       writeToDisk: true,
     },

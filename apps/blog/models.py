@@ -13,7 +13,7 @@ from django.core.paginator import Paginator
 from modelcluster.fields import ParentalKey
 from modelcluster.contrib.taggit import ClusterTaggableManager
 from taggit.models import Tag as TaggitTag, TaggedItemBase
-from wagtail.models import Page
+from wagtail.models import Orderable, Page
 from wagtail.admin.panels import (
     FieldPanel,
     FieldRowPanel,
@@ -30,6 +30,7 @@ from wagtailcaptcha.models import WagtailCaptchaEmailForm
 
 from apps.base.models import BasePage
 from apps.base.models.blocks import BodyBlock
+from apps.blog.timeline import build_timeline
 from apps.blog.utils import render_markdown
 
 
@@ -39,6 +40,7 @@ class BlogPage(RoutablePageMixin, BasePage):
     # Describes the active filter, e.g. "tag: django". Set by the routes below.
     filter_type = None
     filter_term = None
+    filter_slug = None
 
     def get_paginated_posts(self, request, qs):
         # get_page() falls back to the first/last page for invalid numbers
@@ -51,6 +53,7 @@ class BlogPage(RoutablePageMixin, BasePage):
         context = super(BlogPage, self).get_context(request, *args, **kwargs)
         context["blog_page"] = self
         context["posts"] = self.get_paginated_posts(request, self.posts)
+        context["timeline"] = build_timeline(context["posts"])
         return context
 
     @route(r"^(\d{4})/$")
@@ -82,14 +85,18 @@ class BlogPage(RoutablePageMixin, BasePage):
     @route(r"^tag/(?P<tag>[-\w]+)/$")
     def post_by_tag(self, request, tag, *args, **kwargs):
         self.filter_type = "tag"
-        self.filter_term = tag
+        self.filter_slug = tag
+        names = TaggitTag.objects.filter(slug=tag).values_list("name", flat=True)
+        self.filter_term = names.first() or tag
         self.posts = self.get_posts().filter(tags__slug=tag)
         return self.render(request)
 
     @route(r"^category/(?P<category>[-\w]+)/$")
     def post_by_category(self, request, category, *args, **kwargs):
         self.filter_type = "category"
-        self.filter_term = category
+        self.filter_slug = category
+        names = BlogCategory.objects.filter(slug=category).values_list("name", flat=True)
+        self.filter_term = names.first() or category
         self.posts = self.get_posts().filter(categories__blog_category__slug=category)
         return self.render(request)
 
@@ -125,6 +132,11 @@ class PostPage(BasePage):
         related_name="+",
     )
     tags = ClusterTaggableManager(through="blog.PostPageTag", blank=True)
+    note = models.CharField(
+        max_length=120,
+        blank=True,
+        help_text="A short remark, shown in handwriting under the title.",
+    )
     body = StreamField(BodyBlock(), blank=True, use_json_field=True)
     post_date = models.DateTimeField(
         verbose_name="Post date", default=timezone.now
@@ -145,6 +157,15 @@ class PostPage(BasePage):
 
         blog_page = self.blog_page
         return post_page_date_slug_url(self, blog_page, absolute=True)
+
+    @cached_property
+    def older_post(self):
+        return self.blog_page.get_posts().filter(post_date__lt=self.post_date).first()
+
+    @cached_property
+    def newer_post(self):
+        posts = self.blog_page.get_posts().filter(post_date__gt=self.post_date)
+        return posts.order_by("post_date").first()
 
     @cached_property
     def excerpt(self):
@@ -184,6 +205,13 @@ class PostPage(BasePage):
 
     content_panels = BasePage.content_panels + [
         FieldPanel("header_image"),
+        FieldPanel("note"),
+        InlinePanel(
+            "details",
+            label="Detail",
+            heading="Details",
+            help_text="Facts for the log, such as Roast: Medium or Stack: Django.",
+        ),
         FieldPanel("body"),
         InlinePanel("categories", label="Category"),
         FieldPanel("tags"),
@@ -192,6 +220,19 @@ class PostPage(BasePage):
     settings_panels = BasePage.settings_panels + [
         FieldPanel("post_date"),
     ]
+
+
+class PostDetail(Orderable):
+    page = ParentalKey(PostPage, on_delete=models.CASCADE, related_name="details")
+    label = models.CharField(max_length=20)
+    value = models.CharField(max_length=120)
+
+    panels = [
+        FieldRowPanel([FieldPanel("label"), FieldPanel("value")]),
+    ]
+
+    def __str__(self):
+        return f"{self.label}: {self.value}"
 
 
 @register_snippet

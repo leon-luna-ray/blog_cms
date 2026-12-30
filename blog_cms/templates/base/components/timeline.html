@@ -1,0 +1,15 @@
+{% load blogapp_tags l10n %}
+
+<nav class="timeline" style="--lanes: {{ timeline.lanes }}" aria-label="Posts by date">
+  <div class="timeline-axis"></div>
+  {% for tick in timeline.ticks %}
+    <span class="timeline-tick" style="left: {{ tick.left|unlocalize }}%">{% if tick.show_year %}{{ tick.date|date:"M Y" }}{% else %}{{ tick.date|date:"M" }}{% endif %}</span>
+  {% endfor %}
+  {% for point in timeline.points %}
+    {% post_page_date_slug_url point.post blog_page as post_url %}
+    <a href="{{ post_url }}" class="timeline-point timeline-point-{{ point.side }}{% if point.lane is None %} timeline-point-dot{% endif %}" style="left: {{ point.left|unlocalize }}%; --lane: {{ point.lane|default_if_none:0 }}">
+      <span>{{ point.post.title }}</span>
+      <time datetime="{{ point.post.post_date|date:'c' }}">{{ point.post.post_date|date:"M j" }}</time>
+    </a>
+  {% endfor %}
+</nav>

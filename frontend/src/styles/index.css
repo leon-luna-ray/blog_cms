@@ -1,9 +1,8 @@
 @import "tailwindcss" source(none);
 @import "./theme.css";
-@import "./fonts.css";
 @import "./base.css";
 @import "./components.css";
-@import "./utilities.css";
+@import "./prose.css";
 
 @source "../../../blog_cms/templates";
 @source "../../../apps/*/templates";

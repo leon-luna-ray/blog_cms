@@ -1,14 +1,6 @@
 {% load wagtailroutablepage_tags %}
 
-<div class="card mb-4">
-  <h2 class="card-header">Categories</h2>
-  <ul class="px-6 py-4">
-    {% for category in categories %}
-      <li>
-        <a href="{% routablepageurl blog_page "post_by_category" category.slug %}" class="hover:underline">{{ category.name }}</a>
-      </li>
-    {% empty %}
-      <li>No categories yet</li>
-    {% endfor %}
-  </ul>
-</div>
+<a href="{{ blog_page.url }}"{% if page.pk == blog_page.pk and not page.filter_type %} aria-current="page"{% endif %}>All</a>
+{% for category in categories %}
+  <a href="{% routablepageurl blog_page "post_by_category" category.slug %}"{% if page.filter_type == "category" and page.filter_slug == category.slug %} aria-current="page"{% endif %}>{{ category.name }}</a>
+{% endfor %}

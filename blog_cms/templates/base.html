@@ -17,6 +17,7 @@
         </title>
         {% endif %}
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {% include 'base/components/head_meta.html' %}
         {% if page.canonical_url %}
             <link rel="canonical" href="{{ page.canonical_url }}"/> 
         {% endif %}
@@ -36,18 +37,14 @@
     </head>
 
     <body class="{% block body_class %}{% endblock %}">
+        <a href="#main" class="skip-link">Skip to content</a>
         <div class="flex flex-col min-h-screen">
         {% wagtailuserbar %}
         {% include 'base/components/navbar.html' %}
-        <div class="w-full max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
-            <div class="flex flex-row flex-wrap py-4">
-            <main class="w-full sm:w-2/3 md:w-3/4 lg:w-8/12 px-2 mb-4">
-                {% block content %}
-                {% endblock %}
-            </main>
-            {% include 'base/components/sidebar.html' %}
-            </div>
-        </div>
+        <main id="main" class="grow">
+            {% block content %}
+            {% endblock %}
+        </main>
         {% include 'base/components/footer.html' %}
         </div>
         {# Global javascript #}
