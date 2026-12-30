@@ -8,8 +8,10 @@ load_dotenv()
 PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR = os.path.dirname(PROJECT_DIR)
 
-ALLOWED_HOSTS = ['blogcms-rldev.up.railway.app', '127.0.0.1','localhost']
-CSRF_TRUSTED_ORIGINS = ['https://blogcms-rldev.up.railway.app']
+ALLOWED_HOSTS = ['blog.rayluna.dev', 'blogcms-rldev.up.railway.app', '127.0.0.1','localhost']
+CSRF_TRUSTED_ORIGINS = ['https://blog.rayluna.dev', 'https://blogcms-rldev.up.railway.app']
+# Railway's proxy handles HTTPS
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 DATABASE_URL = os.getenv("DATABASE_URL")
 DEBUG = int(os.getenv("DEBUG", default=0))
 SECRET_KEY = os.getenv("SECRET_KEY")

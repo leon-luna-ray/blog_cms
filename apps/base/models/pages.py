@@ -40,7 +40,11 @@ class BasePage(WagtailImageMetadataMixin, Page):
         return self.get_meta_title()
 
     def get_meta_description(self):
-        return self.search_description
+        return self.search_description or "Ray Luna's blog about technology and coffee."
+
+    def get_twitter_card_type(self, request):
+        # Pages without an image get the shared social card, see head_meta.html
+        return 'summary_large_image'
 
     def get_meta_image(self):
         return self.preview_thumbnail

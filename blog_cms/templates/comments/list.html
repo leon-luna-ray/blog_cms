@@ -1,14 +1,14 @@
 {% load custom_comments_tags %}
 
 {% for comment in comment_list %}
-  <div id="c{{ comment.id }}" class="flex my-4">
-    <div class="flex-none w-12 h-12 rounded-full bg-coffee text-white flex items-center justify-center text-xl" aria-hidden="true">{{ comment.name|slice:":1"|upper }}</div>
-    <div class="ml-3 min-w-0 break-words">
+  <div id="c{{ comment.id }}" class="comment">
+    <div class="comment-initial" aria-hidden="true">{{ comment.name|slice:":1"|upper }}</div>
+    <div class="min-w-0 break-words">
       <strong>{{ comment.name }}</strong>
       <small><time datetime="{{ comment.submit_date|date:'c' }}">{{ comment.submit_date }}</time></small>
       {{ comment.comment|emojize|linebreaks }}
     </div>
   </div>
 {% empty %}
-  <p class="mb-4">No comments yet.</p>
+  <p>No comments yet.</p>
 {% endfor %}

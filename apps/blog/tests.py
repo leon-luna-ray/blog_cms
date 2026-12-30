@@ -1,10 +1,11 @@
 import datetime
 import json
+from types import SimpleNamespace
 from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core import mail
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django_comments import get_form, get_model
 from wagtail.models import Site
@@ -14,9 +15,11 @@ from apps.blog.models import (
     BlogPage,
     FormField,
     FormPage,
+    PostDetail,
     PostPage,
     PostPageBlogCategory,
 )
+from apps.blog.timeline import LANES, build_timeline
 from apps.custom_comments.receivers import extract_mentions
 
 
@@ -50,7 +53,7 @@ class BlogTestCase(TestCase):
 class PageTests(BlogTestCase):
     post_url = "/blog/2024/03/01/espresso/"
 
-    def test_home_page_has_sidebar(self):
+    def test_home_page_has_categories_and_search(self):
         response = self.client.get("/")
         self.assertContains(response, "/blog/category/drinks/")
         self.assertContains(response, 'action="/blog/search/"')
@@ -63,6 +66,32 @@ class PageTests(BlogTestCase):
         response = self.client.get("/blog/")
         self.assertContains(response, f'href="{self.post_url}"')
         self.assertContains(response, "A short &amp; strong drink Yes.")
+
+    def test_details_and_note(self):
+        response = self.client.get(self.post_url)
+        self.assertNotContains(response, 'class="details"')
+        self.post.note = "Worth it"
+        self.post.details.add(PostDetail(label="Roast", value="Medium"))
+        self.post.save()
+        for path in (self.post_url, "/blog/"):
+            with self.subTest(path):
+                response = self.client.get(path)
+                self.assertContains(response, "<dt>Roast</dt>")
+                self.assertContains(response, "<dd>Medium</dd>")
+                self.assertContains(response, "Worth it")
+
+    def test_older_and_newer_posts(self):
+        self.add_post("Middle", day=2)
+        self.add_post("Last", day=3)
+        response = self.client.get("/blog/2024/03/02/middle/")
+        self.assertContains(response, 'href="/blog/2024/03/01/espresso/" rel="prev"')
+        self.assertContains(response, 'href="/blog/2024/03/03/last/" rel="next"')
+        self.assertNotContains(self.client.get(self.post_url), 'rel="prev"')
+
+    def test_timeline_needs_two_posts(self):
+        self.assertNotContains(self.client.get("/blog/"), 'class="timeline"')
+        self.add_post("Second", day=2)
+        self.assertContains(self.client.get("/blog/"), 'class="timeline"')
 
     def test_pagination(self):
         for day in range(2, 13):
@@ -80,6 +109,9 @@ class PageTests(BlogTestCase):
             with self.subTest(path):
                 posts = self.client.get(f"/blog/{path}").context["posts"]
                 self.assertEqual([post.title for post in posts], ["Espresso"])
+        response = self.client.get("/blog/category/drinks/")
+        self.assertContains(response, "Category: Drinks")
+        self.assertContains(response, 'drinks/" aria-current="page"')
         self.assertEqual(self.client.get("/blog/2024/13/").status_code, 404)
 
     def test_search(self):
@@ -136,6 +168,37 @@ class PageTests(BlogTestCase):
     def test_dark_theme_cookie(self):
         self.client.cookies["theme"] = "dark"
         self.assertContains(self.client.get("/"), 'class="dark"')
+
+
+class TimelineTests(SimpleTestCase):
+    def build(self, *dates):
+        posts = [SimpleNamespace(post_date=datetime.datetime(*date)) for date in dates]
+        return build_timeline(reversed(posts))
+
+    def test_true_distances(self):
+        timeline = self.build((2024, 4, 1), (2024, 6, 16), (2024, 6, 30))
+        # April to June is 91 days
+        self.assertEqual(
+            [point.left for point in timeline["points"]],
+            [0, round(76 / 91 * 100, 2), round(90 / 91 * 100, 2)],
+        )
+        self.assertEqual([tick["date"].month for tick in timeline["ticks"]], [4, 5, 6])
+
+    def test_labels_stay_clear_of_each_other(self):
+        for days in ([1, 2], [1, 15, 16, 17, 30], [14, 15, 16, 17], range(1, 11)):
+            with self.subTest(days):
+                points = self.build(*((2024, 6, day) for day in days))["points"]
+                labelled = [point for point in points if point.lane is not None]
+                self.assertIs(points[-1].lane is None, False)
+                for point in labelled:
+                    self.assertLess(point.lane, LANES)
+                    others = [other for other in labelled if other is not point]
+                    self.assertTrue(point.fits(others))
+
+    def test_long_range_has_few_ticks(self):
+        ticks = self.build((2019, 11, 3), (2026, 2, 1))["ticks"]
+        self.assertLessEqual(len(ticks), 5)
+        self.assertTrue(all(tick["show_year"] for tick in ticks))
 
 
 class CommentTests(BlogTestCase):

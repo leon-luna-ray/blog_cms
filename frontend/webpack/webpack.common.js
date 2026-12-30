@@ -1,7 +1,6 @@
 const fs = require("fs");
 const Path = require("path");
 const { CleanWebpackPlugin } = require("clean-webpack-plugin");
-const CopyWebpackPlugin = require("copy-webpack-plugin");
 const { WebpackAssetsManifest } = require("webpack-assets-manifest");
 
 const getEntryObject = () => {
@@ -26,7 +25,7 @@ module.exports = {
     path: Path.join(__dirname, "../build"),
     filename: "js/[name].js",
     publicPath: "/static/",
-    assetModuleFilename: "[path][name][ext]",
+    assetModuleFilename: "assets/[name][ext]",
   },
   optimization: {
     splitChunks: {
@@ -37,11 +36,6 @@ module.exports = {
   },
   plugins: [
     new CleanWebpackPlugin(),
-    new CopyWebpackPlugin({
-      patterns: [
-        { from: Path.resolve(__dirname, "../vendors"), to: "vendors" },
-      ],
-    }),
     new WebpackAssetsManifest({
       entrypoints: true,
       output: "manifest.json",

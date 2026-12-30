@@ -1,0 +1,24 @@
+{% load static wagtailcore_tags %}
+
+{% wagtail_site as current_site %}
+<link rel="icon" href="{% static 'icons/favicon.ico' %}" sizes="32x32" />
+<link rel="icon" href="{% static 'icons/favicon.svg' %}" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="{% static 'icons/apple-touch-icon.png' %}" />
+<link rel="manifest" href="{% static 'icons/site.webmanifest' %}" />
+<meta name="apple-mobile-web-app-title" content="Coffee&amp;Code" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#10224f" media="(prefers-color-scheme: dark)" />
+<meta property="og:type" content="{% if page.post_date %}article{% else %}website{% endif %}" />
+
+{# {% meta_tags %} in base.html covers pages. Search and error pages have none. #}
+{% if not page.get_meta_title %}
+<meta name="description" content="Ray Luna's blog about technology and coffee." />
+{% endif %}
+
+{% if request and not page.get_meta_image %}
+{% static 'images/share.png' as share_image %}
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ share_image }}" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Coffee&amp;Code: a technology and coffee blog" />
+{% endif %}

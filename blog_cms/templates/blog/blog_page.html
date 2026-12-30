@@ -1,48 +1,46 @@
 {% extends 'base.html' %}
-{% load wagtailcore_tags wagtailimages_tags blogapp_tags %}
+{% load wagtailcore_tags blogapp_tags %}
 
 {% block content %}
   {% if page.filter_term %}
-    <h1 class="card px-6 py-4 mb-4">{{ page.filter_type|capfirst }}: {{ page.filter_term }}</h1>
+    <h1 class="log-title">{{ page.filter_type|capfirst }}: {{ page.filter_term }}</h1>
   {% else %}
     <h1 class="sr-only">{{ page.title }}</h1>
   {% endif %}
 
-  {% for post in posts %}
-    {% post_page_date_slug_url post blog_page as post_url %}
-    <article class="card mb-4">
-      {% if post.header_image %}
-        {% image post.header_image width-1200 as header_image %}
-        <a href="{{ post_url }}" tabindex="-1" aria-hidden="true">
-          <img src="{{ header_image.url }}" width="{{ header_image.width }}" height="{{ header_image.height }}" alt="" />
-        </a>
-      {% endif %}
-      <div class="p-6">
-        <h2 class="text-3xl mb-6">
-          <a href="{{ post_url }}">{{ post.title }}</a>
-        </h2>
-        {% if post.excerpt %}<p class="mb-6">{{ post.excerpt }}</p>{% endif %}
-        <a href="{{ post_url }}" class="btn" aria-label="Read more: {{ post.title }}">Read more &rarr;</a>
-      </div>
-      <div class="card-header">
-        Posted on <time datetime="{{ post.post_date|date:'c' }}">{{ post.post_date|date }}</time>
-      </div>
-    </article>
-  {% empty %}
-    <p>No posts found.</p>
-  {% endfor %}
+  {% if timeline %}{% include 'base/components/timeline.html' %}{% endif %}
+
+  <div class="log">
+    {% for post in posts %}
+      {% post_page_date_slug_url post blog_page as post_url %}
+      {% with details=post.details.all %}
+        <article class="entry{% if not details %} entry-plain{% endif %}">
+          <time datetime="{{ post.post_date|date:'c' }}">{{ post.post_date|date:"M j, Y" }}</time>
+          <div>
+            <h2><a href="{{ post_url }}">{{ post.title }}</a></h2>
+            {% if post.note %}
+              <p class="handwritten">{{ post.note }}</p>
+            {% elif post.excerpt %}
+              <p>{{ post.excerpt }}</p>
+            {% endif %}
+          </div>
+          {% if details %}{% include 'base/components/details.html' %}{% endif %}
+        </article>
+      {% endwith %}
+    {% empty %}
+      <p class="entry-none">No posts found.</p>
+    {% endfor %}
+  </div>
 
   {% if posts.has_other_pages %}
-    <nav aria-label="Page navigation">
-      <ul class="flex items-center gap-4">
-        {% if posts.has_previous %}
-          <li><a href="{% url_replace request page=posts.previous_page_number %}" class="btn" rel="prev">Previous</a></li>
-        {% endif %}
-        <li>Page {{ posts.number }} of {{ posts.paginator.num_pages }}</li>
-        {% if posts.has_next %}
-          <li><a href="{% url_replace request page=posts.next_page_number %}" class="btn" rel="next">Next</a></li>
-        {% endif %}
-      </ul>
+    <nav class="pagination" aria-label="Page navigation">
+      {% if posts.has_previous %}
+        <a href="{% url_replace request page=posts.previous_page_number %}" class="btn" rel="prev">Previous</a>
+      {% endif %}
+      <span>Page {{ posts.number }} of {{ posts.paginator.num_pages }}</span>
+      {% if posts.has_next %}
+        <a href="{% url_replace request page=posts.next_page_number %}" class="btn" rel="next">Next</a>
+      {% endif %}
     </nav>
   {% endif %}
 {% endblock %}

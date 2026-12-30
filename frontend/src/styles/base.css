@@ -1,6 +1,11 @@
 @layer base {
     body {
-        @apply font-dm antialiased bg-neutral-dark text-coffee-dark dark:bg-gray-900 dark:text-neutral-light;
+        @apply font-sans text-[17px] leading-relaxed antialiased text-ink bg-paper;
+
+        background-image:
+            linear-gradient(var(--grid) 1px, transparent 1px),
+            linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+        background-size: 24px 24px;
     }
 
     h1,
@@ -9,14 +14,15 @@
     h4,
     h5,
     h6 {
-        @apply font-orbitron text-coffee-dark dark:text-coffee-light;
-    }
-
-    a {
-        @apply text-coffee-dark hover:text-coffee dark:text-coffee-light dark:hover:text-coffee-light;
+        @apply font-extrabold leading-tight;
     }
 
     button:not(:disabled) {
         cursor: pointer;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--pencil);
+        outline-offset: 3px;
     }
 }

@@ -16,6 +16,7 @@ def categories_list(context):
     return {
         "request": context.get("request"),
         "blog_page": context.get("blog_page"),
+        "page": context.get("page"),
         "categories": categories,
     }
 
