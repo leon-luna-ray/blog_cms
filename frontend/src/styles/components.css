@@ -1,0 +1,83 @@
+@layer components {
+    .btn {
+        @apply inline-block bg-code-dark text-white font-bold py-2 px-4 rounded-sm;
+        @apply hover:bg-coffee-dark hover:text-white dark:text-white dark:hover:text-white;
+    }
+
+    .icon-btn {
+        @apply rounded-md p-2 hover:bg-neutral-light dark:hover:bg-gray-700;
+    }
+
+    .card {
+        @apply border rounded-lg border-gray-300 shadow-xl overflow-hidden bg-neutral-light;
+        @apply dark:bg-gray-800 dark:border-gray-700;
+    }
+
+    .card-header {
+        @apply px-6 py-4 text-base font-medium bg-neutral dark:bg-gray-700;
+    }
+
+    .tag {
+        @apply inline-block px-2 py-1 text-xs font-bold rounded-full bg-coffee-dark text-white;
+        @apply hover:bg-coffee hover:text-white dark:text-white dark:hover:text-white;
+    }
+
+    .site-form {
+        label {
+            @apply block mb-1 font-bold;
+        }
+
+        input:not([type="checkbox"], [type="radio"], [type="hidden"]),
+        select,
+        textarea {
+            @apply w-full rounded-sm border-gray-400 bg-white text-gray-900;
+            @apply dark:bg-gray-700 dark:border-gray-500 dark:text-white;
+        }
+
+        .errorlist {
+            @apply mt-1 text-sm text-red-800 dark:text-red-300;
+        }
+    }
+}
+
+/* The @mention and :emoji: suggestions, added to the page by Tribute */
+.tribute-container {
+    @apply absolute z-50 overflow-auto rounded-sm border border-gray-400 shadow-xl;
+    @apply bg-white text-gray-900 dark:bg-gray-700 dark:text-white;
+
+    max-height: 300px;
+
+    li {
+        @apply px-3 py-1 cursor-pointer;
+
+        &.highlight {
+            @apply bg-code-light text-gray-900;
+        }
+    }
+}
+
+.swiper {
+    --swiper-navigation-color: #fff;
+}
+
+/* Unlayered, to win from the defaults of the typography plugin */
+.prose {
+    --tw-prose-invert-body: var(--color-neutral-light);
+    --tw-prose-invert-headings: var(--color-coffee-light);
+    --tw-prose-invert-links: var(--color-coffee-light);
+
+    /* Matches the background of the highlight.js theme */
+    --tw-prose-pre-bg: #23241f;
+    --tw-prose-invert-pre-bg: #23241f;
+
+    pre code.hljs {
+        padding: 0;
+    }
+}
+
+html:not(.dark) .prose {
+    --tw-prose-body: var(--color-coffee-dark);
+    --tw-prose-headings: var(--color-coffee-dark);
+    --tw-prose-links: var(--color-coffee-dark);
+    --tw-prose-bold: var(--color-coffee-dark);
+}

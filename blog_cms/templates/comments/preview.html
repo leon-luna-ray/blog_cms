@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{# Shown when a comment has errors #}
+
+{% block title %}Post a comment{% endblock %}
+
+{% block content %}
+  <h1 class="text-4xl mb-6">Post a comment</h1>
+  {% include 'comments/form.html' %}
+{% endblock %}

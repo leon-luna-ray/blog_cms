@@ -14,6 +14,10 @@ class AccessibleImage(AbstractImage):
         'caption',
     )
 
+    @property
+    def default_alt_text(self):
+        return self.alt_text or self.title
+
 
 class AccessibleRendition(AbstractRendition):
     """

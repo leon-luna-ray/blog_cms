@@ -1,0 +1,15 @@
+{% load comments %}
+
+<form
+  action="{% comment_form_target %}"
+  method="post"
+  class="site-form"
+  data-controller="comment"
+  data-comment-mention-url-value="{% url 'comments-mention-query' %}?content_type={{ form.get_content_type|urlencode }}&amp;object_pk={{ form.get_object_pk|urlencode }}"
+  data-comment-emoji-url-value="{% url 'comments-emoji-list' %}"
+>
+  {% csrf_token %}
+  {% include 'base/components/form_fields.html' %}
+  <input type="hidden" name="next" value="{{ form.target_object.url }}#comments" />
+  <button type="submit" class="btn">Post comment</button>
+</form>

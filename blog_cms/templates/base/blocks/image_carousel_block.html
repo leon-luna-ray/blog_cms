@@ -1,8 +1,15 @@
-{% load wagtailcore_tags wagtailimages_tags %}
+{% load wagtailimages_tags %}
 
-<div>
-  {% for item in block.value %}
-    {% image item width-400 as img %}
-    <img class="block w-full select-none" src="{{ img.url }}" alt="{{ img.alt }}" />
-  {% endfor %}
+<div class="swiper not-prose" data-controller="carousel" role="group" aria-label="Image carousel"
+     data-carousel-options-value='{"navigation": {"nextEl": ".swiper-button-next", "prevEl": ".swiper-button-prev"}, "rewind": true}'>
+  <div class="swiper-wrapper">
+    {% for item in block.value %}
+      <div class="swiper-slide">
+        {% image item width-1200 as img %}
+        <img class="block w-full select-none" src="{{ img.url }}" width="{{ img.width }}" height="{{ img.height }}" alt="{{ img.alt }}" />
+      </div>
+    {% endfor %}
+  </div>
+  <div class="swiper-button-prev"></div>
+  <div class="swiper-button-next"></div>
 </div>

@@ -1,5 +1,3 @@
-version: "3.7"
-
 services:
   web:
     build:
@@ -15,21 +13,24 @@ services:
     tty: true
     env_file:
       - ./.env/.dev-sample
+    environment:
+      DEBUG: 1
     depends_on:
       - db
 
   db:
-    image: postgres
+    # Keep the version pinned: each major version needs its data migrated
+    image: postgres:19
     container_name: blog-db
     environment:
         POSTGRES_PASSWORD: root
         POSTGRES_DB: blog_cms_www
     volumes:
-      - db-data:/var/lib/postgresql/data 
+      - db-data-19:/var/lib/postgresql 
     ports:
       - 5432:5432
     env_file:
       - ./.env/.dev-sample
 
 volumes:
-  db-data:
+  db-data-19:

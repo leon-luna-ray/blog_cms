@@ -1,7 +1,10 @@
 from ..models import BlogCategory, Tag
 from urllib.parse import urlparse, urlunparse
 from django.http import QueryDict
-from django.template import Library, loader
+from django.template import Library
+from django.utils.safestring import mark_safe
+
+from ..utils import render_markdown
 
 register = Library()
 
@@ -41,9 +44,10 @@ def url_replace(request, **kwargs):
 
 
 @register.simple_tag()
-def post_page_date_slug_url(post_page, blog_page):
+def post_page_date_slug_url(post_page, blog_page, absolute=False):
     post_date = post_page.post_date
-    url = blog_page.full_url + blog_page.reverse_subpage(
+    base_url = blog_page.full_url if absolute else blog_page.url
+    return base_url + blog_page.reverse_subpage(
         "post_by_date_slug",
         args=(
             post_date.year,
@@ -52,4 +56,9 @@ def post_page_date_slug_url(post_page, blog_page):
             post_page.slug,
         ),
     )
-    return url
+
+
+@register.filter(name="markdown")
+def markdown(value):
+    # Only editors can write markdown blocks, so the HTML is trusted
+    return mark_safe(render_markdown(value))

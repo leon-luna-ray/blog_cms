@@ -1,0 +1,27 @@
+@theme {
+    --color-coffee-light: #d4a876;
+    --color-coffee: #8e583e;
+    --color-coffee-dark: #5c342a;
+    --color-code-light: #91d2f4;
+    --color-code: #61a5c2;
+    --color-code-dark: #3a748f;
+    --color-neutral-light: #f4f4f4;
+    --color-neutral: #e5e5e5;
+    --color-neutral-dark: #ccc;
+    --font-dm: "DM Sans", sans-serif;
+    --font-lora: "Lora", serif;
+    --font-orbitron: "Orbitron", sans-serif;
+}
+
+@utility container {
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+
+    @variant md {
+        padding-inline: 2rem;
+    }
+
+    @variant lg {
+        padding-inline: 4rem;
+    }
+}
