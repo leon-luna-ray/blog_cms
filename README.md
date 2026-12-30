@@ -52,20 +52,6 @@ docker compose exec web python manage.py test
 
 The site is on http://localhost:8000 and the CMS on http://localhost:8000/admin/.
 
-## Production variables
-
-Set these in Railway, on the web service.
-
-| Variable | Required | Notes |
-| --- | --- | --- |
-| `RECAPTCHA_PUBLIC_KEY` | Yes | Site key. Create a **v2 "I'm not a robot" checkbox** key in the [reCAPTCHA admin](https://www.google.com/recaptcha/admin/create) and add the site's domain. |
-| `RECAPTCHA_PRIVATE_KEY` | Yes | Secret key from the same place. Without both keys the app does not start when `DEBUG` is off. |
-| `WAGTAILADMIN_BASE_URL` | No | The site's URL, without `/admin`. Used for links in CMS emails. Set it to `https://blog.rayluna.dev`. Defaults to `http://localhost:8000`. |
-| `EMAIL_HOST` | No | SMTP server. Without it, contact form emails are only printed to the log. |
-| `EMAIL_PORT` | No | Defaults to `587`. |
-| `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | With `EMAIL_HOST` | SMTP login. |
-| `DEFAULT_FROM_EMAIL` | No | Sender address. Defaults to `webmaster@localhost`. |
-
 ## Technologies
 ### Backend
 - Django
